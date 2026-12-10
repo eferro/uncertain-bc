@@ -4,6 +4,8 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-11
+
 ### Fixed
 
 - The `cloud/storage-growth` scenario names its data volume `data_later_tb`, so its first result says it is in terabytes (#47).
@@ -160,7 +162,8 @@ First stable version: from now on the language, flags, REPL commands, `--json` a
 - Syntax errors report their position.
 - `ubc --version`, and release binaries for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.1.4...HEAD
+[1.1.4]: https://github.com/eferro/uncertain-bc/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/eferro/uncertain-bc/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/eferro/uncertain-bc/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/eferro/uncertain-bc/compare/v1.1.0...v1.1.1
