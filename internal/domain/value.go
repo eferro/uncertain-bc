@@ -18,6 +18,13 @@ type SampleSet []float64
 
 func (SampleSet) isValue() {}
 
+// An Estimate is a plain number read from samples (a mean, a quantile): it
+// computes like a Scalar, and arithmetic on it stays an Estimate, but it
+// carries Monte Carlo noise, so it is printed rounded (ADR 0070).
+type Estimate float64
+
+func (Estimate) isValue() {}
+
 type Probability float64
 
 func (Probability) isValue() {}
@@ -153,13 +160,23 @@ func combine(op func(a, b float64) float64, left, right Value) Value {
 	l, leftIsScalar := scalarOf(left)
 	r, rightIsScalar := scalarOf(right)
 	if leftIsScalar && rightIsScalar {
-		return Scalar(op(l, r))
+		return plainNumber(op(l, r), left, right)
 	}
 	out := make(SampleSet, max(size(left), size(right)))
 	for i := range out {
 		out[i] = op(at(left, i), at(right, i))
 	}
 	return out
+}
+
+// plainNumber keeps a result read from samples an Estimate (ADR 0070).
+func plainNumber(x float64, operands ...Value) Value {
+	for _, operand := range operands {
+		if _, estimated := operand.(Estimate); estimated {
+			return Estimate(x)
+		}
+	}
+	return Scalar(x)
 }
 
 // AsSamples gives v as n samples, a plain number standing for the same value
@@ -192,6 +209,8 @@ func scalarOf(v Value) (float64, bool) {
 	case Scalar:
 		return float64(v), true
 	case Probability:
+		return float64(v), true
+	case Estimate:
 		return float64(v), true
 	}
 	return 0, false

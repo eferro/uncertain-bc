@@ -31,7 +31,7 @@ func TestSummaries_IgnoreNonFiniteSamples(t *testing.T) {
 	sd := 1 / (2 * 1.6448536269514722)
 	tailMean := 0.5 + sd*math.Sqrt(2/math.Pi)
 
-	assertNear(t, tailMean, float64(evaluate(t, program+"mean(y)").(domain.Scalar)), 1)
-	assertNear(t, 0.5+sd*0.6745, float64(evaluate(t, program+"median(y)").(domain.Scalar)), 1)
-	assert.False(t, math.IsNaN(float64(evaluate(t, program+"stdev(y)").(domain.Scalar))))
+	assertNear(t, tailMean, float64(evaluate(t, program+"mean(y)").(domain.Estimate)), 1)
+	assertNear(t, 0.5+sd*0.6745, float64(evaluate(t, program+"median(y)").(domain.Estimate)), 1)
+	assert.False(t, math.IsNaN(float64(evaluate(t, program+"stdev(y)").(domain.Estimate))))
 }

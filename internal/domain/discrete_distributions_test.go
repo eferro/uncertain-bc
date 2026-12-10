@@ -36,9 +36,9 @@ func TestBinomial_MatchesTheExactDistribution_ForFewAndManyTrials(t *testing.T) 
 }
 
 func TestBinomial_IsCertain_WhenTheProbabilityIsZeroOrOne(t *testing.T) {
-	assert.Equal(t, domain.Scalar(0), evaluate(t, "x = binomial(40, 0); max(x)"))
-	assert.Equal(t, domain.Scalar(40), evaluate(t, "x = binomial(40, 1); min(x)"))
-	assert.Equal(t, domain.Scalar(3), evaluate(t, "x = binomial(3, 1); min(x)"))
+	assert.Equal(t, domain.Estimate(0), evaluate(t, "x = binomial(40, 0); max(x)"))
+	assert.Equal(t, domain.Estimate(40), evaluate(t, "x = binomial(40, 1); min(x)"))
+	assert.Equal(t, domain.Estimate(3), evaluate(t, "x = binomial(3, 1); min(x)"))
 }
 
 func TestDiscreteDistributions_RejectInvalidParameters(t *testing.T) {

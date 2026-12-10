@@ -138,9 +138,9 @@ mean(delivery)
 $ ubc examples/probability.ubc
 P(delivery > 40) = 0.12
 delivery < 25 = 0.23
-median(delivery) = 30.03223521
+median(delivery) = 30
 round(p(delivery, 0.9)) = 41
-mean(delivery) = 30.87175467
+mean(delivery) = 30.9
 ```
 
 `P(...)` is the share of samples where the condition holds. A comparison on its own line prints the same share, but it keeps the outcome of every sample, so `late = delivery > 40` names an event you can compute with, as in `late * penalty` (see [events that may or may not happen](MODELLING.md#7-events-that-may-or-may-not-happen)). The summaries `median`, `mean`, `stdev`, `min`, `max` and `p(x, q)` (the `q` quantile) turn a distribution into a plain number, ready for `round`, `floor` or `ceil`. Note how the mean is above the median: the right tail of a lognormal pulls it up.

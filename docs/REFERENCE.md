@@ -198,7 +198,7 @@ $ ubc -e 'poisson(4)'
 
 ### Summaries
 
-They turn an uncertain value into a plain number, and return a plain number unchanged.
+They turn an uncertain value into a plain number, and return a plain number unchanged. A summary of an uncertain value is an estimate with Monte Carlo noise in its last digits, so it prints with 3 significant figures like the rest of a summary, and so does arithmetic on it; `round`, `floor` and `ceil` give it back as an ordinary plain number, with the precision you chose. `--json` and `--plain` keep 10 significant figures.
 
 | Function | Returns |
 |---|---|
@@ -210,9 +210,9 @@ They turn an uncertain value into a plain number, and return a plain number unch
 
 ```console
 $ ubc -e 'x = 10 to 20' -e 'mean(x)' -e 'median(x)' -e 'p(x, 0.9)'
-14.43920894
-14.15512332
-18.40096995
+14.4
+14.2
+18.4
 $ ubc -e 'P(normal(0, 1) > 1)'
 0.15
 ```
@@ -419,7 +419,7 @@ Lines that start with `:` are commands; they work only in the REPL:
 
 ### Text
 
-Each printed expression gives one line. A plain number prints with up to 10 significant figures, a probability with two decimals (`<0.01` and `>0.99` at the ends), and an uncertain value as a summary:
+Each printed expression gives one line. A plain number prints with up to 10 significant figures (3 when it is a summary of an uncertain value, such as `p(x, 0.9)`), a probability with two decimals (`<0.01` and `>0.99` at the ends), and an uncertain value as a summary:
 
 ```
 ≈ 170   90% [96 … 296]   98% [75 … 380]   ▃▅▆██▇▆▅▄▃▂▂▂▁▁▁

@@ -74,8 +74,8 @@ func TestP_ReturnsTheProbability_OfAnAssignedComparison(t *testing.T) {
 }
 
 func TestSummaries_UseTheSamples_OfAnEvent(t *testing.T) {
-	assert.Equal(t, domain.Scalar(1), evaluate(t, "hit = 0 to 10 > 5; max(hit)"))
-	assert.Equal(t, domain.Scalar(0), evaluate(t, "hit = 0 to 10 > 5; p(hit, 0.01)"))
+	assert.Equal(t, domain.Estimate(1), evaluate(t, "hit = 0 to 10 > 5; max(hit)"))
+	assert.Equal(t, domain.Estimate(0), evaluate(t, "hit = 0 to 10 > 5; p(hit, 0.01)"))
 }
 
 func TestEvaluate_KeepsAComparisonAsZerosAndOnes_InsideArithmetic(t *testing.T) {

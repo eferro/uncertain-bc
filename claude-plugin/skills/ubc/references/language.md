@@ -88,7 +88,7 @@ saving = ≈ -59.7   90% [-89.3 … -39.1]   98% [-108 … -33]   ▁▁▂▂�
 
 ## Output and exit codes
 
-- Uncertain: `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`, 3 significant figures (more when the interval is narrow), `k`/`M`/`B`/`T` from 10k up. Probability: two decimals, `<0.01` and `>0.99` at the ends. Plain number: up to 10 significant figures.
+- Uncertain: `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`, 3 significant figures (more when the interval is narrow), `k`/`M`/`B`/`T` from 10k up. Probability: two decimals, `<0.01` and `>0.99` at the ends. Plain number: up to 10 significant figures; versions after 1.1.3 print a summary of an uncertain value (`mean`, `p`…) and arithmetic on it with 3, like the rest of a summary.
 - Non-finite samples (a division by zero) are left out and counted: `(N non-finite dropped)`.
 - Exit codes: `0` success, `1` evaluation error, `2` usage error, `3` parse error, `4` an `--assert` failed. Errors go to stderr as `ubc: [file: ]line L, col C: message`.
 

@@ -117,8 +117,8 @@ Pick one unit per quantity, convert on the way in, and say it in the variable's 
 ```console
 $ ubc -e 'x = 1k to 1M' -e 'x' -e 'median(x)' -e 'mean(x)' -e 'P(x > mean(x))'
 ≈ 31.9k   90% [997 … 916k]   98% [230 … 4.1M]   █▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁
-31913.40476
-265343.5222
+31.9k
+265k
 0.15
 ```
 
@@ -187,22 +187,22 @@ $ ubc --set 'working_days_per_year = 200' --scenario formulas -e 'working_weeks_
 
 ```console
 $ ubc --seed 1 -e 'p(20 to 45, 0.99)'
-53.07508159
+53.1
 $ ubc --seed 2 -e 'p(20 to 45, 0.99)'
-51.91173463
+51.9
 $ ubc --seed 3 -e 'p(20 to 45, 0.99)'
-53.3506105
+53.4
 ```
 
 The middle and the 90 % interval are stable with 5000 samples; the far tails rest on few samples (the 99th percentile on about 50), so they move. That is why the 98 % interval is printed with fewer digits. Raise `--samples` when you need a tail, or the probability of a rare event, to be steadier:
 
 ```console
 $ ubc -n 100000 --seed 1 -e 'p(20 to 45, 0.99)'
-53.37301437
+53.4
 $ ubc -n 100000 --seed 2 -e 'p(20 to 45, 0.99)'
-53.19856213
+53.2
 $ ubc -n 100000 --seed 3 -e 'p(20 to 45, 0.99)'
-52.91262469
+52.9
 ```
 
 Twenty times more samples makes the noise about four and a half times smaller (it shrinks with the square root of the count). Raise the count when:
@@ -222,8 +222,8 @@ $ ubc --echo -e 'hit = uniform(0, 1) < 0.1' -e 'loss = hit * (50k to 500k)' -e '
 hit = 0.10
 loss = ≈ 0   90% [0 … 155k]   98% [0 … 410k]   █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
 0.10
-21032.27932
-155428.0518
+21k
+155k
 ```
 
 `uniform(0, 1) < 0.1` holds in about 10 % of the samples. A comparison of uncertain values is an *event*: `hit` keeps its 0/1 outcome in every sample and only prints as the probability that it happens, `0.10`. So `loss` is 0 in the 90 % of samples where nothing happened and the whole impact in the rest, and `P(loss > 0)` is about `0.1`. The median of `loss` is 0, because most of the time nothing happens; the mean, about 21k, is the expected loss, the figure to budget when the same risk repeats over many years or many projects; the 95th percentile, about 155k, is a bad year.
@@ -237,7 +237,7 @@ Three ways to write the event give the same samples:
 ```console
 $ ubc -e 'chance = 5% to 25%' -e 'hit = uniform(0, 1) < chance' -e 'loss = hit * (100k to 1M)' -e 'P(loss > 0)' -e 'mean(loss)' -e 'P(loss > 500k)'
 0.13
-51353.26035
+51.4k
 0.03
 ```
 

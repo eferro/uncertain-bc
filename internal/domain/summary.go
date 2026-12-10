@@ -14,7 +14,16 @@ func (s summary) call(c call, _ Env, args []Value) (Value, error) {
 	if err := c.expectArgs(args, 1); err != nil {
 		return nil, err
 	}
-	return Scalar(s(args[0])), nil
+	return statistic(s(args[0]), args[0]), nil
+}
+
+// statistic is an Estimate when read from samples and the identity on a
+// plain number (SPEC §5, ADR 0070).
+func statistic(x float64, of Value) Value {
+	if _, uncertain := Samples(of); uncertain {
+		return Estimate(x)
+	}
+	return plainNumber(x, of)
 }
 
 func quantile(v Value, q float64) float64 {
@@ -45,7 +54,7 @@ func percentile(c call, _ Env, args []Value) (Value, error) {
 	if q < 0 || q > 1 {
 		return nil, evalErrorAt(c.at, "p: q must be between 0 and 1, got %g", q)
 	}
-	return Scalar(quantile(args[0], q)), nil
+	return statistic(quantile(args[0], q), args[0]), nil
 }
 
 // extreme is min or max: with one argument it summarises it, with several it
@@ -56,7 +65,7 @@ func extreme(pick func(a, b float64) float64, end float64) builtin {
 		case 0:
 			return nil, evalErrorAt(c.at, "%s expects at least 1 argument, got 0", c.name)
 		case 1:
-			return Scalar(quantile(args[0], end)), nil
+			return statistic(quantile(args[0], end), args[0]), nil
 		}
 		result := args[0]
 		for _, arg := range args[1:] {
@@ -79,9 +88,17 @@ var mathFunctions = map[string]elementWise{
 	"ceil":  math.Ceil,
 }
 
+// choosesPrecision lists the functions that give an Estimate back as a plain
+// number: rounding it is the caller choosing its precision (ADR 0070).
+var choosesPrecision = map[string]bool{"round": true, "floor": true, "ceil": true}
+
 func (f elementWise) call(c call, _ Env, args []Value) (Value, error) {
 	if err := c.expectArgs(args, 1); err != nil {
 		return nil, err
 	}
-	return combine(func(a, _ float64) float64 { return f(a) }, args[0], Scalar(0)), nil
+	result := combine(func(a, _ float64) float64 { return f(a) }, args[0], Scalar(0))
+	if estimate, ok := result.(Estimate); ok && choosesPrecision[c.name] {
+		return Scalar(estimate), nil
+	}
+	return result, nil
 }

@@ -134,7 +134,7 @@ days = ≈ 30   90% [20 … 44.5]   98% [16 … 54]   ▂▄▅▆██▇▆�
 late = 0.12
 penalty = ≈ 0   90% [0 … 18.1k]   98% [0 … 26k]   █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
 0.12
-2056.707126
+2060
 ```
 
 The penalty is 0 in the 88 % of samples where the delivery was on time, so its median is 0, and it is paid in 12 % of them. Its mean, about 2k, is what the risk costs on average; the 90 % interval shows what a bad outcome looks like.
@@ -146,7 +146,7 @@ $ ubc --echo -e 'hit = uniform(0, 1) < (5% to 25%)' -e 'loss = hit * (100k to 1M
 hit = 0.12
 loss = ≈ 0   90% [0 … 384k]   98% [0 … 790k]   █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
 0.12
-48466.17808
+48.5k
 0.03
 $ ubc --assert 'P(loss > 500k) < 0.02' -e 'hit = uniform(0, 1) < (5% to 25%)' -e 'loss = hit * (100k to 1M)'
 ubc: --assert P(loss > 500k) < 0.02 failed: 0.03 < 0.02
@@ -196,7 +196,7 @@ The scenario divides the backlog left (40 to 60 items, as written) by the team's
 $ ubc --data throughput=examples/throughput.txt --set 'backlog = 30 to 40' --set deadline=8 --scenario delivery/delivery-date -e 'p(weeks, 0.85)'
 weeks = ≈ 7.67   90% [6.11 … 9.72]   98% [5.5 … 10.8]   ▂▃▄▆▇██▇▆▅▄▃▂▂▂▁
 P(weeks <= deadline) = 0.62
-8.891761291
+8.89
 ```
 
 Ten or more weeks of history give a fair picture; keep only weeks that look like the ones ahead, without holidays or a team half its size.

@@ -44,6 +44,8 @@ func jsonLine(value domain.Value, name string, quantiles []float64) string {
 		object = numberJSON{Name: name, Kind: "probability", Value: finite(float64(v))}
 	case domain.Scalar:
 		object = numberJSON{Name: name, Kind: "scalar", Value: finite(float64(v))}
+	case domain.Estimate:
+		object = numberJSON{Name: name, Kind: "scalar", Value: finite(float64(v))}
 	}
 	return marshal(object)
 }

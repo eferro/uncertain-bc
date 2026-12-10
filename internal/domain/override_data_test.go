@@ -25,7 +25,7 @@ func TestOverrideData_SkipsLaterAssignmentsToTheName(t *testing.T) {
 	results, err := domain.Evaluate("lead = 1 to 2\nmax(lead)", env)
 
 	require.NoError(t, err)
-	assert.Equal(t, domain.Scalar(7), results[1].Value)
+	assert.Equal(t, domain.Estimate(7), results[1].Value)
 }
 
 func TestOverrideData_Fails_WhenThereAreNoValues(t *testing.T) {

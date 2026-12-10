@@ -81,18 +81,25 @@ func format(value domain.Value, st style) string {
 	if st.json {
 		return jsonLine(value, "", st.jsonQuantiles)
 	}
+	if v, ok := value.(domain.SampleSet); ok {
+		return summaryOf(v, st)
+	}
 	switch v := value.(type) {
-	case domain.SampleSet:
-		if v.Dropped() == len(v) {
-			return fmt.Sprintf("no finite samples (%d dropped)", len(v))
-		}
-		return withDropped(summarise(v, st), v.Dropped())
 	case domain.Scalar:
 		return plain(float64(v))
+	case domain.Estimate:
+		return significant(float64(v))
 	case domain.Probability:
 		return probability(float64(v))
 	}
 	panic(fmt.Sprintf("cli: unknown value type %T", value))
+}
+
+func summaryOf(v domain.SampleSet, st style) string {
+	if v.Dropped() == len(v) {
+		return fmt.Sprintf("no finite samples (%d dropped)", len(v))
+	}
+	return withDropped(summarise(v, st), v.Dropped())
 }
 
 // centralValue prints the median with ten significant figures, for
@@ -102,8 +109,11 @@ func centralValue(value domain.Value) string {
 	if s, ok := value.(domain.SampleSet); ok {
 		return plain(s.Quantile(0.5))
 	}
-	if p, ok := value.(domain.Probability); ok {
-		return plain(float64(p))
+	switch v := value.(type) {
+	case domain.Probability:
+		return plain(float64(v))
+	case domain.Estimate:
+		return plain(float64(v))
 	}
 	return plain(float64(value.(domain.Scalar)))
 }

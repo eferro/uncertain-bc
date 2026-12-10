@@ -30,8 +30,8 @@ func TestList_AcceptsExpressionsThatAreNumbers(t *testing.T) {
 }
 
 func TestList_BehavesLikeAnyOtherSampleSet(t *testing.T) {
-	assert.Equal(t, domain.Scalar(0), evaluate(t, "x = [1, 2]; max(x - x)"))
-	assert.InDelta(t, 2.5, float64(evaluate(t, "mean([1, 2, 3, 4])").(domain.Scalar)), 0.05)
+	assert.Equal(t, domain.Estimate(0), evaluate(t, "x = [1, 2]; max(x - x)"))
+	assert.InDelta(t, 2.5, float64(evaluate(t, "mean([1, 2, 3, 4])").(domain.Estimate)), 0.05)
 	assert.Equal(t, 20.0, evaluateSamples(t, "[1, 2] * 10").Quantile(1))
 }
 

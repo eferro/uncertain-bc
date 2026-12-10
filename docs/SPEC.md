@@ -109,12 +109,13 @@ Every value is one of:
 
 - **Scalar:** a float64.
 - **SampleSet:** N float64 samples (N = `--samples`), produced by any distribution and propagated by any operation that touches one.
+- **Estimate:** a scalar read from the samples of a SampleSet or an Event by a statistic (`mean`, `median`, `stdev`, `min`, `max`, `p`). It computes like a scalar; it is only printed differently, rounded because it carries Monte Carlo noise (ADR 0070).
 - **Probability result:** a scalar in [0, 1] produced by `P(...)` or by a comparison of two plain numbers.
 - **Event:** the 0/1 outcome, sample by sample, of a comparison that involves a SampleSet. It keeps its samples like a SampleSet and is shown as the probability that it happens, the mean of its samples (ADR 0066).
 
 Rules:
 
-1. Scalar ⊕ scalar → scalar. Scalar ⊕ SampleSet and SampleSet ⊕ SampleSet → SampleSet, applied element-wise (sample *i* with sample *i*).
+1. Scalar ⊕ scalar → scalar; if either is an Estimate, the result is an Estimate, also through element-wise functions, except `round`, `floor` and `ceil`, which give a scalar back because rounding chooses the precision (ADR 0070). Scalar ⊕ SampleSet and SampleSet ⊕ SampleSet → SampleSet, applied element-wise (sample *i* with sample *i*).
 2. A variable bound to a SampleSet keeps its samples for the whole session. `x - x` is exactly 0; `x * y` with two independent variables is the product of independent draws.
 3. Every distribution literal (`to`, `normal(...)`, …) draws fresh samples from the session RNG at evaluation time.
 4. The RNG is seeded once per session (default seed 1), so the same program gives the same output.
@@ -151,8 +152,8 @@ Rules:
 | `normal(mean, sd)`, `lognormal(mu, sigma)`, `uniform(lo, hi)`, `triangular(lo, mode, hi)`, `beta(a, b)` | SampleSet |
 | `exponential(rate)`, `gamma(shape, scale)`, `pert(lo, mode, hi)` (phase 4) | SampleSet; `pert` is Beta-PERT with mean `(lo + 4·mode + hi) / 6` |
 | `poisson(lambda)`, `binomial(n, p)` | SampleSet of whole numbers, drawn exactly for any size (ADR 0035); `lambda` positive and finite, `n` a positive whole number, `p` in [0, 1] |
-| `mean(x)`, `median(x)`, `stdev(x)`, `min(x)`, `max(x)` | Scalar (identity on scalars); `stdev` is the population standard deviation |
-| `p(x, q)` | q-quantile, `q` in [0, 1] |
+| `mean(x)`, `median(x)`, `stdev(x)`, `min(x)`, `max(x)` | Estimate of a SampleSet or Event (identity on scalars); `stdev` is the population standard deviation |
+| `p(x, q)` | q-quantile, `q` in [0, 1]; an Estimate like the summaries |
 | `P(cond)` | Probability |
 | `sqrt, exp, log, log10, abs, round, floor, ceil` | Element-wise |
 | `min(a, b, ...)`, `max(a, b, ...)` with 2+ args | Element-wise |
@@ -183,6 +184,7 @@ When one program (a file, stdin, one `-e` or a `:load`ed file) prints more than 
 | Value | Default output |
 |---|---|
 | Scalar | Shortest decimal representation, max 10 significant figures: `4`, `0.1`, `3.141592654` |
+| Estimate | 3 significant figures and suffixes from 10k up, like SampleSet numbers: `p(10 to 20, 0.95)` prints `19.8`, `mean(1k to 1M)` prints `265k` (ADR 0070) |
 | SampleSet | `≈ MEDIAN   90% [P5 … P95]   98% [P1 … P99]   SPARKLINE` (the inner width follows `--interval`, §1) |
 | Probability, Event | `0.16` (two decimals; `<0.01` / `>0.99` at the extremes); an Event prints the probability that it happens |
 
@@ -193,8 +195,8 @@ When one program (a file, stdin, one `-e` or a `:load`ed file) prints more than 
 - The ends of the 98% interval are rounded **outwards**, P1 down and P99 up, to **2 significant figures of their distance** (P99 − P1), because P1 and P99 rest on few samples and move with the spread between seeds, but never coarser than 2 significant figures of their own value, and never inside the printed inner interval. So the 98% interval always contains the true P1 and P99 and the printed inner interval (ADR 0040, ADR 0051): `(8 to 25) * 12` prints `98% [75 … 380]`, `1000 to 1010` prints `98% [997 … 1013]` and `(1 to 10) * 1000` prints `90% [999 … 9710]   98% [610 … 16k]`. When P1 equals P99 they use 3 significant figures like the rest.
 - Rounding is exact in decimal, so no printed number shows binary floating-point noise: `11.5M to 11.7M` prints `≈ 11.6M   90% [11.5M … 11.7M]   98% [11.45M … 11.75M]`, never `11.599999999999998M` (ADR 0039).
 - The sparkline is 16 cells wide, built from a histogram over [P1, P99]; Unicode block elements `▁▂▃▄▅▆▇█`, ASCII fallback ` .:-=+*#`.
-- `--plain` prints the median (scalar, probability or the probability of an Event as is) with 10 significant figures and no labels or `L<n>:` prefixes, for `$(ubc -e ...)`.
-- `--json` prints, per result: `{"kind":"samples","median":…,"mean":…,"stdev":…,"p1":…,"p5":…,"p95":…,"p99":…,"n":5000,"dropped":0}` or `{"kind":"scalar","value":…}` or `{"kind":"probability","value":…}`, also for an Event, whose value is the probability that it happens. One object per line, no `L<n>:` prefixes; a labelled expression carries its label as `"name"`, like an assignment with `--echo` (`{"name":"P(total > 50k)","kind":"probability","value":0.75}`), with `<`, `>` and `&` written as they are; statistics ignore non-finite samples, and values that are not finite (`1 / 0`, or no finite samples at all) are `null`. Numbers in `--plain` and `--json` are rounded to 10 significant figures, so the same program prints the same digits on every platform: the last bits of a sample depend on the architecture's `math.Exp` and `math.Log` (ADR 0069). `--json` and `--plain` cannot be combined.
+- `--plain` prints the median (scalar, estimate, probability or the probability of an Event as is) with 10 significant figures and no labels or `L<n>:` prefixes, for `$(ubc -e ...)`.
+- `--json` prints, per result: `{"kind":"samples","median":…,"mean":…,"stdev":…,"p1":…,"p5":…,"p95":…,"p99":…,"n":5000,"dropped":0}` or `{"kind":"scalar","value":…}` (also for an Estimate) or `{"kind":"probability","value":…}`, also for an Event, whose value is the probability that it happens. One object per line, no `L<n>:` prefixes; a labelled expression carries its label as `"name"`, like an assignment with `--echo` (`{"name":"P(total > 50k)","kind":"probability","value":0.75}`), with `<`, `>` and `&` written as they are; statistics ignore non-finite samples, and values that are not finite (`1 / 0`, or no finite samples at all) are `null`. Numbers in `--plain` and `--json` are rounded to 10 significant figures, so the same program prints the same digits on every platform: the last bits of a sample depend on the architecture's `math.Exp` and `math.Log` (ADR 0069). `--json` and `--plain` cannot be combined.
 
 ## 7. REPL
 

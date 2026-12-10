@@ -148,7 +148,7 @@ func TestSession_OverrideData_WinsOverTheProgramsAssignment(t *testing.T) {
 	results, err := session.Evaluate("lead = 3; max(lead)")
 
 	require.NoError(t, err)
-	assert.Equal(t, domain.Scalar(4), results[1].Value)
+	assert.Equal(t, domain.Estimate(4), results[1].Value)
 }
 
 func TestSession_OverrideData_ListsTheVariable(t *testing.T) {

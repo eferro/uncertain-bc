@@ -27,7 +27,7 @@ func TestSummaries_AreTheIdentity_OnAPlainNumber(t *testing.T) {
 	}
 }
 
-func TestSummaries_DescribeASampleSetWithAPlainNumber(t *testing.T) {
+func TestSummaries_DescribeASampleSetWithAnEstimate(t *testing.T) {
 	cases := []struct {
 		summary string
 		want    float64
@@ -45,10 +45,34 @@ func TestSummaries_DescribeASampleSetWithAPlainNumber(t *testing.T) {
 		t.Run(c.summary, func(t *testing.T) {
 			got := evaluate(t, "x = uniform(0, 10); "+c.summary)
 
-			require.IsType(t, domain.Scalar(0), got)
-			assertNear(t, c.want, float64(got.(domain.Scalar)), 10)
+			require.IsType(t, domain.Estimate(0), got)
+			assertNear(t, c.want, float64(got.(domain.Estimate)), 10)
 		})
 	}
+}
+
+func TestEstimate_StaysAnEstimate_InArithmeticAndMathFunctions(t *testing.T) {
+	for _, program := range []string{"x = 1 to 2; mean(x) * 2", "x = 1 to 2; 2 - p(x, 0.5)", "x = 1 to 2; -median(x)", "x = 1 to 2; sqrt(max(x))", "x = 1 to 2; p(mean(x), 0.5)"} {
+		t.Run(program, func(t *testing.T) {
+			assert.IsType(t, domain.Estimate(0), evaluate(t, program))
+		})
+	}
+}
+
+func TestEstimate_BecomesAPlainNumber_WhenRounded(t *testing.T) {
+	for _, program := range []string{"x = 1 to 2; round(mean(x) * 100) / 100", "x = 1 to 2; floor(p(x, 0.9))", "x = 1 to 2; ceil(median(x))"} {
+		t.Run(program, func(t *testing.T) {
+			assert.IsType(t, domain.Scalar(0), evaluate(t, program))
+		})
+	}
+}
+
+func TestEstimate_MixedWithSamples_GivesSamples(t *testing.T) {
+	assert.IsType(t, domain.SampleSet{}, evaluate(t, "x = 1 to 2; x - mean(x)"))
+}
+
+func TestEstimate_ComparedWithANumber_GivesAProbability(t *testing.T) {
+	assert.Equal(t, domain.Probability(1), evaluate(t, "x = 1 to 2; mean(x) > 0"))
 }
 
 func TestMinAndMax_CompareEverySample_WhenGivenSeveralArguments(t *testing.T) {
