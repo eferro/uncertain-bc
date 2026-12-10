@@ -78,3 +78,4 @@ Template: Status, Effective date, Deciders, then Context, Decision, Consequences
 | [0068](0068-claude-code-skill-shipped-as-a-plugin.md) | A Claude Code skill, shipped from this repository as a plugin | Accepted | 2026-11-23 |
 | [0069](0069-machine-output-rounded-to-ten-significant-figures.md) | `--plain` and `--json` round to 10 significant figures, the same on every platform (amends 0005) | Accepted | 2026-11-25 |
 | [0070](0070-statistics-of-samples-print-rounded.md) | Statistics of samples are estimates, printed with 3 significant figures (amends 0006) | Accepted | 2026-12-11 |
+| [0071](0071-scenario-source-prints-a-self-contained-file.md) | `--scenario-source` prints a file that runs on its own (amends 0054) | Accepted | 2026-12-11 |

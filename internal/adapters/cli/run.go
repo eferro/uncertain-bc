@@ -95,7 +95,8 @@ Flags:
       --scenario NAME run a built-in scenario, e.g. team/replace-a-person, after the
                       shared formulas and before -e and files; 'formulas' loads only them
       --scenario-source NAME
-                      print a built-in scenario's source, to copy and edit it
+                      print a built-in scenario's source with the shared formulas it
+                      uses, to copy, edit and run on its own
   -n, --samples N     Monte Carlo sample count (default 5000)
   -s, --seed N        random seed (default 1)
       --random        seed from the clock

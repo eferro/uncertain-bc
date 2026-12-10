@@ -9,7 +9,10 @@ $ ubc --scenarios
 $ ubc --scenario team/replace-a-person
 $ ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person
 $ ubc --scenario-source team/replace-a-person > replace-a-person.ubc
+$ ubc replace-a-person.ubc
 ```
+
+The printed source copies in the shared formulas and constants the scenario uses, right after its header, so the copy runs on its own.
 
 `--scenario` combines with every other flag (`--set`, `--data`, `--sens`, `--echo`, `--assert`, …), runs before any `-e` or file, and loads the [shared formulas](#reusable-formulas) first. From a clone, the files run as any model does: `ubc scenarios/formulas.ubc scenarios/team/replace-a-person.ubc`.
 

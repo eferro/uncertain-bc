@@ -248,4 +248,4 @@ total = ≈ 47.2k   90% [29.4k … 76.8k]   98% [24k … 95k]   ▃▅▇██�
 P(total > 50k) = 0.43
 ```
 
-`--sens`, `--data`, `--assert` and `--samples-out` work with `--scenario` as they do with a file. When the change is bigger than a value, such as a new cost or another question, copy the scenario and edit it: `ubc --scenario-source team/replace-a-person > mine.ubc` writes its source with all its comments, and `ubc --scenario formulas mine.ubc` runs your copy with the shared formulas the scenarios use.
+`--sens`, `--data`, `--assert` and `--samples-out` work with `--scenario` as they do with a file. When the change is bigger than a value, such as a new cost or another question, copy the scenario and edit it: `ubc --scenario-source engineering/debt-cost > mine.ubc` writes its source with all its comments and the shared formulas it uses, and `ubc mine.ubc` runs your copy.

@@ -73,7 +73,7 @@ P(slow) = 0.39
 - `--set 'name = expr'` replaces the model's value of `name`; everything computed from it follows. Repeatable. `--data name=file` does the same with observed data.
 - `--sens expr` ranks the uncertain variables by how strongly they move with `expr` (rank correlation, strongest first). Not with `--json` or `--plain`.
 - `--assert 'cond'` exits 4 unless `cond` holds in every sample; state looser checks as probabilities: `--assert 'P(cost > 100k) < 0.1'`.
-- `--scenarios` lists the built-in catalogue; `--scenario NAME` runs one (after the shared formulas, before `-e` and files, so `--set`, `--sens` and the rest apply); `--scenario-source NAME` prints its source; `--scenario formulas` loads only the shared formulas and conversion constants.
+- `--scenarios` lists the built-in catalogue; `--scenario NAME` runs one (after the shared formulas, before `-e` and files, so `--set`, `--sens` and the rest apply); `--scenario-source NAME` prints its source (after 1.1.3, with the shared formulas it uses copied in, so the saved file runs alone); `--scenario formulas` loads only the shared formulas and conversion constants.
 - `--json` prints one object per result: `kind` (`samples`, `scalar`, `probability`), `name` when labelled, and for samples `median`, `mean`, `stdev`, `p1`, `p5`, `p95`, `p99`, `n`, `dropped`. `--plain` prints only the median.
 - `--samples-out file.csv` (or `.json`) writes every variable's samples, row *i* being sample *i* of each, for pandas or a spreadsheet.
 - `-n N` sample count (default 5000), `-s N` seed, `--random` clock seed.

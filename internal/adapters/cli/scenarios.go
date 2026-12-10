@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/eferro/uncertain-bc/internal/domain"
 )
 
 // formulas is the shared file every scenario may call into; it is loaded
@@ -101,8 +103,95 @@ func (c catalogue) printSource(name string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "ubc: %v\n", err)
 		return exitUsageError
 	}
-	fmt.Fprint(stdout, program)
+	fmt.Fprint(stdout, c.selfContained(name, program))
 	return exitOK
+}
+
+// selfContained copies into a scenario the shared formulas it uses, so the
+// printed file runs with a plain `ubc FILE` (ADR 0071).
+func (c catalogue) selfContained(name, program string) string {
+	if name == formulas {
+		return program
+	}
+	shared, _ := c.read(formulas)
+	used := usedDefinitions(definitions(shared), program)
+	if len(used) == 0 {
+		return program
+	}
+	header, rest := splitHeader(program)
+	return header + sharedFormulasNote + strings.Join(used, "") + "\n" + rest
+}
+
+const sharedFormulasNote = "" +
+	"# Shared formulas used below, copied from `ubc --scenario-source formulas`\n" +
+	"# so that this file runs on its own.\n"
+
+// definition is one statement of the shared formulas: the name it defines,
+// the line itself and the comment paragraph just above it, if any.
+type definition struct {
+	name, text string
+	uses       []string
+}
+
+func definitions(shared string) []definition {
+	var defs []definition
+	doc := ""
+	for _, line := range strings.SplitAfter(shared, "\n") {
+		switch trimmed := strings.TrimSpace(line); {
+		case trimmed == "":
+			doc = ""
+		case strings.HasPrefix(trimmed, "#"):
+			doc += line
+		default:
+			defs = append(defs, newDefinition(doc, line))
+			doc = ""
+		}
+	}
+	return defs
+}
+
+func newDefinition(doc, line string) definition {
+	names, _ := domain.Names(line)
+	text := line
+	if doc != "" {
+		text = "\n" + doc + line
+	}
+	return definition{name: names[0], text: text, uses: names[1:]}
+}
+
+// usedDefinitions walks the formulas backwards, so a formula that another
+// needed one calls is needed too: the shared file defines before it uses.
+func usedDefinitions(defs []definition, program string) []string {
+	names, _ := domain.Names(program)
+	needed := map[string]bool{}
+	for _, name := range names {
+		needed[name] = true
+	}
+	var used []string
+	for i := len(defs) - 1; i >= 0; i-- {
+		if needed[defs[i].name] {
+			used = append([]string{defs[i].text}, used...)
+			for _, name := range defs[i].uses {
+				needed[name] = true
+			}
+		}
+	}
+	return used
+}
+
+// splitHeader cuts a scenario after its leading comment block, ending the
+// header with one blank line and dropping the blank lines that follow it.
+func splitHeader(program string) (header, rest string) {
+	lines := strings.SplitAfter(program, "\n")
+	end := 0
+	for end < len(lines) && strings.HasPrefix(lines[end], "#") {
+		end++
+	}
+	header = strings.Join(lines[:end], "")
+	if header != "" {
+		header += "\n"
+	}
+	return header, strings.TrimLeft(strings.Join(lines[end:], ""), "\n")
 }
 
 // question reads the "# Question:" paragraph of the scenario template

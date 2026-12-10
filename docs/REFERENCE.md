@@ -253,7 +253,8 @@ Flags:
       --scenario NAME run a built-in scenario, e.g. team/replace-a-person, after the
                       shared formulas and before -e and files; 'formulas' loads only them
       --scenario-source NAME
-                      print a built-in scenario's source, to copy and edit it
+                      print a built-in scenario's source with the shared formulas it
+                      uses, to copy, edit and run on its own
   -n, --samples N     Monte Carlo sample count (default 5000)
   -s, --seed N        random seed (default 1)
       --random        seed from the clock
@@ -324,7 +325,7 @@ total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██�
 P(total > 50k) = 0.75
 ```
 
-`ubc --scenario-source team/replace-a-person > mine.ubc` prints a scenario to copy and edit; `ubc --scenario formulas mine.ubc` loads only the shared formulas before your own model.
+`ubc --scenario-source engineering/debt-cost > mine.ubc` prints a scenario to copy and edit, with the shared formulas and constants it uses copied in after its header, so `ubc mine.ubc` runs it on its own. `ubc --scenario formulas my-model.ubc` loads only the shared formulas before your own model.
 
 ### Simulation: `--samples`, `--seed`, `--random`
 

@@ -36,6 +36,18 @@ func TestScenarios_EveryFileEvaluates(t *testing.T) {
 	}
 }
 
+func TestScenarios_EverySourceRunsOnItsOwn_LikeTheScenario(t *testing.T) {
+	for file := range scenarioContents(t) {
+		name := strings.TrimSuffix(file, ".ubc")
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "copy.ubc")
+			require.NoError(t, os.WriteFile(path, []byte(runEmbedded(t, "--scenario-source", name).stdout), 0o600))
+
+			assert.Equal(t, withoutLineLabels(runEmbedded(t, "--scenario", name)), withoutLineLabels(runEmbedded(t, path)))
+		})
+	}
+}
+
 func TestScenarios_TheBinaryEmbedsEveryFile(t *testing.T) {
 	files, err := modelFiles(scenariosDir)
 	require.NoError(t, err)
@@ -172,6 +184,26 @@ func TestBrokenLinks_ListsUbcLinksToMissingFiles(t *testing.T) {
 	broken := brokenLinks(index, root)
 
 	assert.Equal(t, []string{"team/c.ubc", "../examples/d.ubc"}, broken)
+}
+
+type embeddedRun struct {
+	code           int
+	stdout, stderr string
+}
+
+func runEmbedded(t *testing.T, args ...string) embeddedRun {
+	t.Helper()
+	var out, errs bytes.Buffer
+	app := cli.App{Scenarios: scenarios.Files}
+	code := app.Run(args, strings.NewReader(""), &out, &errs)
+	return embeddedRun{code: code, stdout: out.String(), stderr: errs.String()}
+}
+
+var lineLabel = regexp.MustCompile(`(?m)^L\d+: `)
+
+func withoutLineLabels(run embeddedRun) embeddedRun {
+	run.stdout = lineLabel.ReplaceAllString(run.stdout, "L: ")
+	return run
 }
 
 func runScenario(file string) (code int, stdout, stderr string) {

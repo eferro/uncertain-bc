@@ -6,6 +6,7 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ### Fixed
 
+- A scenario saved with `ubc --scenario-source NAME > mine.ubc` runs with `ubc mine.ubc` (#44). It failed with `unknown function 'loaded_cost'` unless run as `ubc --scenario formulas mine.ubc`; the printed source now copies in, after its header, the shared formulas and constants the scenario uses ([ADR 0071](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0071-scenario-source-prints-a-self-contained-file.md)).
 - `mean`, `median`, `stdev`, `min`, `max` and `p` of an uncertain value print with 3 significant figures, like the summary they come from (#45). `p(weeks, 0.85)` printed `14.87528281`, seven digits of Monte Carlo noise; it now prints `14.9`. Arithmetic on such a statistic stays rounded, `round`, `floor` and `ceil` keep the precision you ask for, and `--json` and `--plain` still print 10 significant figures ([ADR 0070](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0070-statistics-of-samples-print-rounded.md)).
 
 ## [1.1.3] - 2026-11-27
