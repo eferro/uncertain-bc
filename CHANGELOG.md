@@ -4,6 +4,8 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
 ### Added
 
 - A `system-design` area in the scenario catalogue: the back-of-the-envelope estimates of Alex Xu's *System Design Interview*, vol. 1, with ranges instead of point values, for a Twitter-like service, a URL shortener, a chat service, video streaming, file storage, a news feed and a rate limiter (`ubc --scenario system-design/twitter`). Each header gives the book's point result next to the range ([ADR 0072](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0072-system-design-scenarios-and-data-size-constants.md)).
@@ -167,7 +169,8 @@ First stable version: from now on the language, flags, REPL commands, `--json` a
 - Syntax errors report their position.
 - `ubc --version`, and release binaries for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/eferro/uncertain-bc/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/eferro/uncertain-bc/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/eferro/uncertain-bc/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/eferro/uncertain-bc/compare/v1.1.1...v1.1.2
