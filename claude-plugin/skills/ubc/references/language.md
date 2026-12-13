@@ -73,7 +73,7 @@ P(slow) = 0.39
 - `--set 'name = expr'` replaces the model's value of `name`; everything computed from it follows. Repeatable. `--data name=file` does the same with observed data.
 - `--sens expr` ranks the uncertain variables by how strongly they move with `expr` (rank correlation, strongest first). Not with `--json` or `--plain`.
 - `--assert 'cond'` exits 4 unless `cond` holds in every sample; state looser checks as probabilities: `--assert 'P(cost > 100k) < 0.1'`.
-- `--scenarios` lists the built-in catalogue; `--scenario NAME` runs one (after the shared formulas, before `-e` and files, so `--set`, `--sens` and the rest apply); `--scenario-source NAME` prints its source (after 1.1.3, with the shared formulas it uses copied in, so the saved file runs alone); `--scenario formulas` loads only the shared formulas and conversion constants.
+- `--scenarios` lists the built-in catalogue; `--scenario NAME` runs one (after the shared formulas, before `-e` and files, so `--set`, `--sens` and the rest apply); `--scenario-source NAME` prints its source with the shared formulas it uses copied in, so the saved file runs alone; `--scenario formulas` loads only the shared formulas and the conversion and size constants.
 - `--json` prints one object per result: `kind` (`samples`, `scalar`, `probability`), `name` when labelled, and for samples `median`, `mean`, `stdev`, `p1`, `p5`, `p95`, `p99`, `n`, `dropped`. `--plain` prints only the median.
 - `--samples-out file.csv` (or `.json`) writes every variable's samples, row *i* being sample *i* of each, for pandas or a spreadsheet.
 - `-n N` sample count (default 5000), `-s N` seed, `--random` clock seed.
@@ -88,7 +88,7 @@ saving = ≈ -59.7   90% [-89.3 … -39.1]   98% [-108 … -33]   ▁▁▂▂�
 
 ## Output and exit codes
 
-- Uncertain: `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`, 3 significant figures (more when the interval is narrow), `k`/`M`/`B`/`T` from 10k up. Probability: two decimals, `<0.01` and `>0.99` at the ends. Plain number: up to 10 significant figures; versions after 1.1.3 print a summary of an uncertain value (`mean`, `p`…) and arithmetic on it with 3, like the rest of a summary.
+- Uncertain: `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`, 3 significant figures (more when the interval is narrow), `k`/`M`/`B`/`T` from 10k up. Probability: two decimals, `<0.01` and `>0.99` at the ends. Plain number: up to 10 significant figures; a summary of an uncertain value (`mean`, `p`…) and arithmetic on it print with 3, like the rest of a summary.
 - Non-finite samples (a division by zero) are left out and counted: `(N non-finite dropped)`.
 - Exit codes: `0` success, `1` evaluation error, `2` usage error, `3` parse error, `4` an `--assert` failed. Errors go to stderr as `ubc: [file: ]line L, col C: message`.
 

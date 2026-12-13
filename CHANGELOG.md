@@ -4,6 +4,10 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The Claude Code skill knows the `system-design` scenarios, the size constants (`KB` … `PB`, write `(0.5 to 3) * MB`) and the system-design formulas, and needs ubc 1.2.0 or later; it offers to install it when an older one is found. It also names the shared cost-of-delay formula correctly, `delay_cost`.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

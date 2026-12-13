@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks that ubc 1.1.1 or later is available for the ubc skill (ADR 0068):
+# Checks that ubc 1.2.0 or later is available for the ubc skill (ADR 0068):
 #   ensure-ubc.sh            exit 0 and print "ubc X ready: PATH", or exit 1
 #   ensure-ubc.sh --install  install the latest release first when ubc is
 #                            missing or older
@@ -8,7 +8,7 @@
 # POSIX sh, like install.sh, so it also runs where sh is dash.
 set -eu
 
-minimum=1.1.1
+minimum=1.2.0
 installer=${UBC_INSTALL_SCRIPT:-https://raw.githubusercontent.com/eferro/uncertain-bc/main/install.sh}
 dir=${UBC_INSTALL_DIR:-$HOME/.local/bin}
 
@@ -17,8 +17,8 @@ usage() {
   exit 2
 }
 
-# A release prints "ubc 1.1.1"; a build from a clone prints
-# "ubc v1.1.1-3-gabc1234", counted as the release it starts from.
+# A release prints "ubc 1.2.0"; a build from a clone prints
+# "ubc v1.2.0-3-gabc1234", counted as the release it starts from.
 version_of() {
   "$1" --version 2>/dev/null |
     sed -n 's/^ubc v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p'

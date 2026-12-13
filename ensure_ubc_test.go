@@ -78,7 +78,7 @@ func exitCode(err error) int {
 }
 
 func TestEnsureUbc_ReportsWhereUbcIs_WhenItIsRecentEnough(t *testing.T) {
-	for _, version := range []string{"ubc 1.1.1", "ubc 1.2.0", "ubc 2.0.0", "ubc v1.1.1-3-gabc1234"} {
+	for _, version := range []string{"ubc 1.2.0", "ubc 1.10.0", "ubc 2.0.0", "ubc v1.2.0-3-gabc1234"} {
 		r := newEnsureRun(t)
 		r.withUbcOnPath(t, version)
 
@@ -92,12 +92,12 @@ func TestEnsureUbc_ReportsWhereUbcIs_WhenItIsRecentEnough(t *testing.T) {
 func TestEnsureUbc_FindsUbcInTheInstallDirectory_WhenItIsNotOnPath(t *testing.T) {
 	r := newEnsureRun(t)
 	require.NoError(t, os.MkdirAll(r.installDir, 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(r.installDir, "ubc"), []byte(fakeUbc("ubc 1.1.1")), 0o755)) //nolint:gosec // the fake binary must be executable
+	require.NoError(t, os.WriteFile(filepath.Join(r.installDir, "ubc"), []byte(fakeUbc("ubc 1.2.0")), 0o755)) //nolint:gosec // the fake binary must be executable
 
 	out, err := r.run(t)
 
 	require.NoError(t, err, out)
-	assert.Contains(t, out, "ubc 1.1.1 ready: "+filepath.Join(r.installDir, "ubc"))
+	assert.Contains(t, out, "ubc 1.2.0 ready: "+filepath.Join(r.installDir, "ubc"))
 }
 
 func TestEnsureUbc_FailsWithoutInstalling_WhenUbcIsMissing(t *testing.T) {
@@ -112,14 +112,14 @@ func TestEnsureUbc_FailsWithoutInstalling_WhenUbcIsMissing(t *testing.T) {
 }
 
 func TestEnsureUbc_Fails_WhenUbcIsOlderThanTheMinimum(t *testing.T) {
-	for _, version := range []string{"ubc 0.7.2", "ubc 1.1.0", "ubc v1.0.0-6-gc298a33", "something else"} {
+	for _, version := range []string{"ubc 0.7.2", "ubc 1.1.4", "ubc v1.1.4-6-gc298a33", "something else"} {
 		r := newEnsureRun(t)
 		r.withUbcOnPath(t, version)
 
 		out, err := r.run(t)
 
 		assert.Equal(t, 1, exitCode(err), version+": "+out)
-		assert.Contains(t, out, "older than 1.1.1", version)
+		assert.Contains(t, out, "older than 1.2.0", version)
 	}
 }
 
@@ -148,7 +148,7 @@ func TestEnsureUbc_InstallsTheLatestRelease_WhenUbcIsTooOld(t *testing.T) {
 
 func TestEnsureUbc_DoesNotDownloadAnything_WhenUbcIsAlreadyRecentEnough(t *testing.T) {
 	r := newEnsureRun(t)
-	r.withUbcOnPath(t, "ubc 1.1.1")
+	r.withUbcOnPath(t, "ubc 1.2.0")
 
 	out, err := r.run(t, "--install")
 
@@ -170,7 +170,7 @@ func TestEnsureUbc_Fails_WhenTheDownloadedArchiveIsCorrupt(t *testing.T) {
 func TestEnsureUbc_RejectsArgumentsOtherThanInstall(t *testing.T) {
 	for _, args := range [][]string{{"--force"}, {"--install", "--install"}} {
 		r := newEnsureRun(t)
-		r.withUbcOnPath(t, "ubc 1.1.1")
+		r.withUbcOnPath(t, "ubc 1.2.0")
 
 		out, err := r.run(t, args...)
 
@@ -183,12 +183,12 @@ func TestEnsureUbc_UsesTheInstallDirectory_WhenTheUbcOnPathIsTooOld(t *testing.T
 	r := newEnsureRun(t)
 	r.withUbcOnPath(t, "ubc 0.7.2")
 	require.NoError(t, os.MkdirAll(r.installDir, 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(r.installDir, "ubc"), []byte(fakeUbc("ubc 1.1.1")), 0o755)) //nolint:gosec // the fake binary must be executable
+	require.NoError(t, os.WriteFile(filepath.Join(r.installDir, "ubc"), []byte(fakeUbc("ubc 1.2.0")), 0o755)) //nolint:gosec // the fake binary must be executable
 
 	out, err := r.run(t)
 
 	require.NoError(t, err, out)
-	assert.Contains(t, out, "ubc 1.1.1 ready: "+filepath.Join(r.installDir, "ubc"))
+	assert.Contains(t, out, "ubc 1.2.0 ready: "+filepath.Join(r.installDir, "ubc"))
 }
 
 func TestEnsureUbc_InstallsWithoutAPathHint_WhenTheInstallDirectoryIsFirstOnPath(t *testing.T) {
