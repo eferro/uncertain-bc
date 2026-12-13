@@ -1,0 +1,5 @@
+exec ubc --set 'used_share = 40% to 80%' --scenario system-design/file-storage
+stdout '^P\(used_pb > 100\) = >0\.99\n\z'
+exec ubc --sens used_pb --scenario system-design/file-storage
+stdout '^sensitivity of used_pb \(rank correlation\):\n'
+stdout '^  used_share +\+0\.\d\d '

@@ -1,0 +1,54 @@
+# Question: how much storage does a Google Drive-like service promise and
+# really use, how many uploads a second does it take, and how likely is the
+# space really used to pass 100 PB?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/file-storage
+# Change an assumption, for example users who fill most of their quota:
+#   ubc --set 'used_share = 40% to 80%' --scenario system-design/file-storage
+# See which assumption matters most:
+#   ubc --sens used_pb --scenario system-design/file-storage
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by TB or PB to read them. This is the estimate of Xu's chapter 15 with
+# ranges instead of point values: the book takes 50M users, 10M of them
+# daily, 10 GB free each and 2 uploads a day of 500 KB, and gets 500 PB
+# allocated, about 240 uploads a second and a peak of 480. Allocated is not
+# used: most free accounts hold a small part of their quota, so the disks
+# to buy are several times fewer than the quota promises.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 15, for the example and its point values; the other
+# ranges are typical experience.
+
+# Assumptions
+users = 30M to 80M                # signed-up users; the book takes 50M
+dau_share = 15% to 30%            # share of them active a day; the book's 10M of 50M is 20%
+quota_gb = 10                     # free space per user, in GB; as in the book
+used_share = 10% to 40%           # share of the quota really used; typical experience, most free accounts are far from full
+uploads_per_user = 1 to 5         # files a daily user uploads a day; the book takes 2
+file_bytes = (100 to 2000) * KB   # bytes of an uploaded file; the book takes 500 KB
+peak_factor = 2 to 4              # busiest hour against the daily average; the book takes 2
+
+# Calculation
+allocated_pb = users * quota_gb * GB / PB                                   # space the quotas promise
+used_pb = allocated_pb * used_share                                         # space really used
+upload_qps = avg_qps(users * dau_share, uploads_per_user)                   # uploads a second, on average
+peak = peak_qps(upload_qps, peak_factor)                                    # uploads a second at the busiest hour
+new_tb_per_day = users * dau_share * uploads_per_user * file_bytes / TB     # new files a day, one copy
+
+# Result
+allocated_pb
+used_pb
+upload_qps
+peak
+new_tb_per_day
+P(used_pb > 100)                  # how likely is the space really used to pass 100 PB?
+
+# Output (seed 1, 5000 samples):
+#   allocated_pb = ≈ 491   90% [300 … 790]   98% [240 … 980]   ▂▅▆▇██▇▅▅▃▃▂▂▂▁▁
+#   used_pb = ≈ 97.9   90% [42.1 … 227]   98% [29 … 350]   ▄▇█▇▆▅▄▃▂▂▂▁▁▁▁▁
+#   upload_qps = ≈ 273   90% [97.2 … 725]   98% [66 … 1100]   ▅██▇▅▄▃▃▂▂▂▁▁▁▁▁
+#   peak = ≈ 756   90% [254 … 2230]   98% [160 … 3500]   ▅█▇▆▄▃▃▂▂▂▁▁▁▁▁▁
+#   new_tb_per_day = ≈ 10.2   90% [1.63 … 59.5]   98% [0.74 … 120]   █▅▃▂▂▂▁▁▁▁▁▁▁▁▁▁
+#   P(used_pb > 100) = 0.48

@@ -1,0 +1,49 @@
+# Question: how much memory and how many Redis nodes does a distributed rate
+# limiter need, and how likely is memory, not operations a second, to decide
+# the number of nodes?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/rate-limiter
+# Change an assumption, for example a public API limited by IP address, with far more clients:
+#   ubc --set 'clients = 100M to 2B' --scenario system-design/rate-limiter
+# See which assumption matters most:
+#   ubc --sens redis_nodes --scenario system-design/rate-limiter
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by GB to read them. The limiter of Xu's chapter 4 keeps a counter per
+# client and rule in Redis and touches it on every request, so memory grows
+# with the clients and operations grow with the traffic. Counters are small:
+# operations a second, not memory, usually decide how many nodes it needs.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 4, for the design with counters in Redis; Betsy Beyer et
+# al., Site Reliability Engineering (Google, 2016), for N+1 spares; the
+# other ranges are typical experience.
+
+# Assumptions
+clients = 1M to 50M               # distinct clients (users, API keys or IPs) in a window; typical experience
+rules = 1 to 5                    # rules each client is counted against; typical experience
+counter_bytes = 50 to 150         # bytes a counter takes in Redis: key, value, expiry and overhead; typical experience
+request_qps = 50k to 500k         # requests a second through the limiter at the busiest hour; from your monitoring
+ops_per_request = 2               # Redis operations per request: increment and expire, as in the book's design
+ops_per_node = 80k to 150k        # operations a second one Redis node sustains; typical experience, benchmark yours
+node_memory_gb = 16 to 64         # memory of one Redis node, in GB; typical cloud instance sizes
+utilisation = 70%                 # share of a node's operations we plan to use; rule of thumb for headroom
+spare = 1                         # N+1, as in the Site Reliability Engineering book
+
+# Calculation
+memory_gb = clients * rules * counter_bytes / GB                            # memory for every counter
+redis_nodes = servers(request_qps * ops_per_request, ops_per_node, utilisation, spare)   # nodes for the operations a second
+memory_nodes = ceil(memory_gb / node_memory_gb)                             # nodes the counters alone would fill
+
+# Result
+memory_gb
+redis_nodes
+p(redis_nodes, 0.95)              # nodes to provision to be covered in 95% of the cases
+P(memory_nodes > redis_nodes)     # how likely is memory, not operations, to decide the number of nodes?
+
+# Output (seed 1, 5000 samples):
+#   memory_gb = ≈ 1.39   90% [0.155 … 11.4]   98% [0.059 … 29]   █▃▂▂▁▁▁▁▁▁▁▁▁▁▁▁
+#   redis_nodes = ≈ 6   90% [3 … 16]   98% [2 … 24]   ▅▅█▃▃▃▂▂▂▁▁▁▁▁▁▁
+#   p(redis_nodes, 0.95) = 16
+#   P(memory_nodes > redis_nodes) = <0.01

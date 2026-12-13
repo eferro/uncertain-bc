@@ -1,0 +1,55 @@
+# Question: how many requests a second, records and bytes does a URL
+# shortener need over ten years, and are short ids of 7 base62 characters
+# enough?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/url-shortener
+# Change an assumption, for example a service ten times bigger:
+#   ubc --set 'writes_per_day = 1B to 3B' --scenario system-design/url-shortener
+# See which assumption matters most:
+#   ubc --sens storage_tb --scenario system-design/url-shortener
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by GB or TB to read them. This is the estimate of Xu's chapter 8 with
+# ranges instead of point values: the book takes 100M new URLs a day, 10
+# redirects for each, 10 years and 100 bytes a URL, and gets about 1160
+# writes and 11600 reads a second and 365 billion records; base62 ids of 7
+# characters give 62^7, about 3.5 trillion. 365 billion records of 100 bytes
+# are 36.5 TB, one copy.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 8, for the example and its point values; the 80/20 rule
+# for the cache; the other ranges are typical experience.
+
+# Assumptions
+writes_per_day = 50M to 200M      # new short URLs a day; the book takes 100M
+read_ratio = 5 to 50              # redirects for every new URL; the book takes 10
+years = 10                        # how long a short URL is kept; as in the book
+record_bytes = 100 to 500         # bytes a record takes: long URL, short id, dates, index; the book takes 100 for the URL
+replicas = 1                      # copies of the database; the book counts 1, a replicated database keeps 3
+hot_share = 20%                   # share of a day's redirects worth caching; the 80/20 rule
+
+# Calculation
+write_qps = writes_per_day / seconds_per_calendar_day                       # new URLs a second, on average
+read_qps = write_qps * read_ratio                                           # redirects a second, on average
+records = writes_per_day * years * days_per_year                            # short URLs over the horizon
+storage_tb = storage_bytes(writes_per_day, record_bytes, years * days_per_year, replicas) / TB   # database size at the end
+cache_gb = cache_bytes(read_qps * seconds_per_calendar_day, hot_share, record_bytes) / GB       # memory for a day's hot redirects
+
+# Result
+write_qps
+read_qps
+records
+storage_tb
+cache_gb
+P(records > keyspace(62, 6))      # how likely are 6 characters to run out?
+P(records > keyspace(62, 7))      # how likely are 7 characters to run out?
+
+# Output (seed 1, 5000 samples):
+#   write_qps = ≈ 1160   90% [578 … 2270]   98% [430 … 3100]   ▃▆▇██▆▅▄▃▃▂▂▁▁▁▁
+#   read_qps = ≈ 18k   90% [4830 … 67.7k]   98% [2600 … 120k]   ▇█▆▄▃▂▂▂▁▁▁▁▁▁▁▁
+#   records = ≈ 366B   90% [182B … 717B]   98% [130B … 970B]   ▃▆▇██▆▅▄▃▃▂▂▁▁▁▁
+#   storage_tb = ≈ 81.6   90% [28.4 … 234]   98% [18 … 400]   ▅█▇▅▄▃▂▂▂▂▁▁▁▁▁▁
+#   cache_gb = ≈ 69.9   90% [15 … 331]   98% [7.5 … 630]   █▆▄▃▂▂▁▁▁▁▁▁▁▁▁▁
+#   P(records > keyspace(62, 6)) = 1
+#   P(records > keyspace(62, 7)) = 0

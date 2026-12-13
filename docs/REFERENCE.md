@@ -488,13 +488,15 @@ $ ubc --json --echo -e 'x = 1 to 5'
 
 Errors go to stderr as `ubc: line L, col C: message`, with the file name in front for errors inside a file (`ubc: model.ubc: line L, col C: message`). In the REPL an error prints and the session goes on.
 
-**Unexpected input** (exit 3). A parenthesis is not closed or an operator lacks an operand. Look at the column the message points to.
+**Unexpected input** (exit 3). A parenthesis is not closed or an operator lacks an operand. Look at the column the message points to. A unit written after a number is unexpected input too: `ubc` has no units, and the size constants of the shared formulas (`KB`, `MB`, `GB`…) are names you multiply by, `0.5 * MB`, not suffixes.
 
 ```console
 $ ubc -e '(10 to 20'
 ubc: line 1, col 10: unexpected end of input
 $ ubc -e '2 +* 3'
 ubc: line 1, col 4: unexpected '*'
+$ ubc -e '0.5MB'
+ubc: line 1, col 4: unexpected 'MB'
 ```
 
 **Range start must be below its end** (exit 1). Write the lower end first: `5 to 10`.

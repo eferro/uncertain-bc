@@ -1,0 +1,5 @@
+exec ubc --set 'clients = 100M to 2B' --scenario system-design/rate-limiter
+stdout '^P\(memory_nodes > redis_nodes\) = 0\.27\n\z'
+exec ubc --sens redis_nodes --scenario system-design/rate-limiter
+stdout '^sensitivity of redis_nodes \(rank correlation\):\n'
+stdout '^  request_qps +\+0\.\d\d '

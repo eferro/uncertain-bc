@@ -1,0 +1,5 @@
+exec ubc --set 'watched_bytes = 200M to 450M' --scenario system-design/video-streaming
+stdout '^P\(cdn_per_day > 150k\) = 0\.53\n\z'
+exec ubc --sens cdn_per_day --scenario system-design/video-streaming
+stdout '^sensitivity of cdn_per_day \(rank correlation\):\n'
+stdout '^  watched_bytes +\+0\.\d\d '

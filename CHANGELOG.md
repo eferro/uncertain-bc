@@ -4,6 +4,11 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- A `system-design` area in the scenario catalogue: the back-of-the-envelope estimates of Alex Xu's *System Design Interview*, vol. 1, with ranges instead of point values, for a Twitter-like service, a URL shortener, a chat service, video streaming, file storage, a news feed and a rate limiter (`ubc --scenario system-design/twitter`). Each header gives the book's point result next to the range ([ADR 0072](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0072-system-design-scenarios-and-data-size-constants.md)).
+- Data sizes and per-second rates in the shared formulas: the constants `KB`, `MB`, `GB`, `TB`, `PB` (decimal, as cloud bills count them), `bits_per_byte`, `seconds_per_minute`, `seconds_per_calendar_day` and `days_per_year`, and the formulas `avg_qps`, `peak_qps`, `storage_bytes`, `servers`, `cache_bytes`, `keyspace` and `gbps`. `ubc` still has no units: write `(0.5 to 3) * MB`, since `0.5MB` is a syntax error. `ubc --echo --scenario NAME` now starts with eighteen lines of constants.
+
 ## [1.1.4] - 2026-12-11
 
 ### Fixed

@@ -1,0 +1,5 @@
+exec ubc --set 'replicas = 1' --scenario system-design/twitter
+stdout '^P\(media_5y_pb > 100\) = 0\.21\n\z'
+exec ubc --sens media_5y_pb --scenario system-design/twitter
+stdout '^sensitivity of media_5y_pb \(rank correlation\):\n'
+stdout '^  media_bytes +\+0\.\d\d '

@@ -16,15 +16,28 @@
 # Working time is what people put in; calendar time is what a clock, a bill
 # or an SLO window counts. Each constant says which one it is. Override one
 # for your context with --set, for example --set 'hours_per_day = 7.5'.
+seconds_per_minute = 60
 minutes_per_hour = 60
 hours_per_day = 8                 # working hours in a working day
 hours_per_calendar_day = 24       # calendar: servers, bills, SLO windows
+seconds_per_calendar_day = seconds_per_minute * minutes_per_hour * hours_per_calendar_day   # calendar: what a rate per second counts
 days_per_week = 5                 # working days in a week
 days_per_month = 30               # calendar: the usual month of a bill or an SLO
 working_days_per_year = 220       # after weekends, public holidays and leave; rule of thumb
 working_weeks_per_year = working_days_per_year / days_per_week
 weeks_per_year = 52               # calendar
 months_per_year = 12
+days_per_year = 365               # calendar: retention, growth over years
+
+# Data sizes are decimal, as cloud providers bill them and disks are sold: a
+# GB is 1e9 bytes, not 2^30 (a GiB). ubc has no units and B already means a
+# billion, so multiply: (0.5 to 3) * MB, never 0.5MB.
+KB = 1e3
+MB = 1e6
+GB = 1e9
+TB = 1e12
+PB = 1e15
+bits_per_byte = 8
 
 # People
 
@@ -99,3 +112,40 @@ present_value(amount, rate, periods) = amount / (1 + rate) ^ periods
 # present value of an annuity minus the investment). Positive means it pays
 # off. The rate must not be 0.
 npv(investment, cash_per_period, rate, periods) = cash_per_period * (1 - (1 + rate) ^ -periods) / rate - investment
+
+# System design
+
+# Back-of-the-envelope estimates as in Alex Xu, System Design Interview, vol.
+# 1 (2020), chapter 2. Sizes are in bytes and rates per second; divide by
+# GB, TB or PB to read a size.
+
+# Average requests per second of users who each do some actions a day,
+# spread over the whole calendar day.
+avg_qps(users, actions_per_day) = users * actions_per_day / seconds_per_calendar_day
+
+# Peak requests per second: traffic is not flat over the day. Xu takes the
+# peak as twice the average; 2 to 5 times is common.
+peak_qps(average, peak_factor) = average * peak_factor
+
+# Bytes stored by the items written each day, after a number of days, with
+# every copy kept (3 replicas is the usual default of distributed stores).
+storage_bytes(items_per_day, bytes_per_item, days, replicas) = items_per_day * bytes_per_item * days * replicas
+
+# Whole servers to serve a peak: each one planned at a target utilisation
+# below 100% for headroom, plus spare ones that keep the peak served while
+# one fails or is being deployed (N+1, as in Google's Site Reliability
+# Engineering book).
+servers(peak, per_server, utilisation, spare) = ceil(peak / (per_server * utilisation)) + spare
+
+# Memory to cache the hot share of a day's reads: by the 80/20 rule, about
+# 20% of the items get most of the reads, so a hot share of 0.2 is the usual
+# starting point (Xu, chapter 1).
+cache_bytes(reads_per_day, hot_share, bytes_per_item) = reads_per_day * hot_share * bytes_per_item
+
+# Distinct ids of a fixed length over an alphabet: base62 (0-9, a-z, A-Z)
+# with 7 characters gives 62^7, about 3.5 trillion (Xu, chapter 8).
+keyspace(alphabet, length) = alphabet ^ length
+
+# Average network throughput, in gigabits per second, of the bytes moved in
+# a calendar day.
+gbps(bytes_per_day) = bytes_per_day * bits_per_byte / seconds_per_calendar_day / 1e9

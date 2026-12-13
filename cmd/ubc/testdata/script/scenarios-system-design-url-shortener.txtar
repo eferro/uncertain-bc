@@ -1,0 +1,5 @@
+exec ubc --set 'writes_per_day = 1B to 3B' --scenario system-design/url-shortener
+stdout '^P\(records > keyspace\(62, 7\)\) = 0\.96\n\z'
+exec ubc --sens storage_tb --scenario system-design/url-shortener
+stdout '^sensitivity of storage_tb \(rank correlation\):\n'
+stdout '^  record_bytes +\+0\.\d\d '

@@ -1,0 +1,5 @@
+exec ubc --set 'conns_per_server = 200k to 500k' --scenario system-design/chat
+stdout '^P\(chat_servers > 500\) = <0\.01\n\z'
+exec ubc --sens chat_servers --scenario system-design/chat
+stdout '^sensitivity of chat_servers \(rank correlation\):\n'
+stdout '^  conns_per_server +-0\.\d\d '

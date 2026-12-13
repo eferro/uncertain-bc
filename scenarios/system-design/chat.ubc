@@ -1,0 +1,51 @@
+# Question: how many chat servers does a WhatsApp-like service need to hold
+# every open connection at the busiest moment, how many messages a second
+# does it carry, and how likely is it to need more than 500 servers?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/chat
+# Change an assumption, for example servers tuned to hold more connections:
+#   ubc --set 'conns_per_server = 200k to 500k' --scenario system-design/chat
+# See which assumption matters most:
+#   ubc --sens chat_servers --scenario system-design/chat
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by TB to read them. Chat servers keep a WebSocket open with every online
+# user, as in Xu's chapter 12, so they are sized by concurrent connections,
+# not by requests a second; the book sets the scale at 50M daily users and
+# leaves the rest to the reader.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 12, for the design and the 50M daily users; Betsy Beyer et
+# al., Site Reliability Engineering (Google, 2016), for N+1 spares; the
+# other ranges are typical experience.
+
+# Assumptions
+dau = 50M to 200M                 # daily active users; the book takes 50M, the upper end is a larger service
+concurrent_share = 10% to 30%     # share of them connected at the busiest moment; typical experience
+conns_per_server = 50k to 200k    # open connections one chat server holds; typical experience, load test yours
+utilisation = 70%                 # share of a server's connections we plan to use; rule of thumb for headroom
+spare = 2                         # spare servers: N+1, plus one for a rolling deploy
+msgs_per_user = 20 to 80          # messages a daily user sends a day; typical experience
+peak_factor = 2 to 5              # busiest hour against the daily average; Xu takes 2 in chapter 2
+msg_bytes = 100 to 1k             # bytes a stored message takes with its metadata; typical experience
+
+# Calculation
+concurrent = dau * concurrent_share                                         # connections open at the busiest moment
+chat_servers = servers(concurrent, conns_per_server, utilisation, spare)    # whole servers, with headroom and spares
+msg_peak = peak_qps(avg_qps(dau, msgs_per_user), peak_factor)               # messages a second at the busiest hour
+messages_tb_per_day = dau * msgs_per_user * msg_bytes / TB                  # new message history a day, one copy
+
+# Result
+chat_servers
+p(chat_servers, 0.95)             # servers to provision to be covered in 95% of the cases
+msg_peak
+messages_tb_per_day
+P(chat_servers > 500)             # how likely is it to need more than 500 chat servers?
+
+# Output (seed 1, 5000 samples):
+#   chat_servers = ≈ 250   90% [81 … 735]   98% [53 … 1300]   ▆█▇▅▄▃▂▂▂▁▁▁▁▁▁▁
+#   p(chat_servers, 0.95) = 735
+#   msg_peak = ≈ 146k   90% [49.1k … 426k]   98% [31k … 640k]   ▆█▇▆▅▄▃▂▂▂▁▁▁▁▁▁
+#   messages_tb_per_day = ≈ 1.27   90% [0.274 … 6.04]   98% [0.14 … 12]   █▆▄▃▂▂▂▁▁▁▁▁▁▁▁▁
+#   P(chat_servers > 500) = 0.14

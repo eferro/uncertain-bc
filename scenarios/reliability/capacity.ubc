@@ -2,7 +2,7 @@
 # with headroom and one spare, and how likely is the current cluster of 20
 # nodes to fall short?
 #
-# Run it:
+# Run it (it uses the shared formulas):
 #   ubc --scenario reliability/capacity
 # Change an assumption, for example nodes that handle more after tuning:
 #   ubc --set 'rps_per_node = 600 to 900' --scenario reliability/capacity
@@ -28,7 +28,7 @@ current_nodes = 20                # nodes running today; count them in your clus
 
 # Calculation
 next_peak = peak_rps * (1 + growth)                                           # requests per second to serve next year
-nodes = ceil(next_peak / (rps_per_node * target_utilisation)) + spare_nodes   # whole nodes needed
+nodes = servers(next_peak, rps_per_node, target_utilisation, spare_nodes)        # whole nodes needed, with headroom and N+1
 
 # Result
 next_peak

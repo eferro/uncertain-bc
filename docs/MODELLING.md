@@ -149,15 +149,18 @@ loss = ≈ 15.5k   90% [5010 … 49k]   98% [3100 … 79k]   ▆█▇▅▄▃�
 
 | Constant | Value | Counts |
 |---|---|---|
+| `seconds_per_minute` | 60 | both |
 | `minutes_per_hour` | 60 | both |
 | `hours_per_day` | 8 | working hours in a working day |
 | `hours_per_calendar_day` | 24 | calendar |
+| `seconds_per_calendar_day` | 86400 | calendar, what a rate per second counts |
 | `days_per_week` | 5 | working days |
 | `days_per_month` | 30 | calendar, the month of a bill or an SLO |
 | `working_days_per_year` | 220 | after weekends, public holidays and leave |
 | `working_weeks_per_year` | 44 | `working_days_per_year / days_per_week` |
 | `weeks_per_year` | 52 | calendar |
 | `months_per_year` | 12 | both |
+| `days_per_year` | 365 | calendar |
 
 A daily stand-up of six people, in hours a year:
 
@@ -173,6 +176,22 @@ $ ubc --scenario formulas -e 'months_per_year * days_per_month * hours_per_calen
 8640
 1760
 ```
+
+Sizes have their own constants, decimal as cloud bills and disks count them: `KB`, `MB`, `GB`, `TB` and `PB` (1e3 to 1e15 bytes; a GiB, 2^30, is 7% more than a `GB`), and `bits_per_byte` for network rates. Multiply a size by its constant where it comes in, and divide by one to read the result. A year of photos, in terabytes:
+
+```console
+$ ubc --scenario formulas -e 'photos_per_day = 5M to 20M' -e 'photo_bytes = (0.5 to 3) * MB' -e 'tb_per_year = photos_per_day * photo_bytes * days_per_year / TB' -e 'tb_per_year'
+≈ 4420   90% [1440 … 13.4k]   98% [890 … 22k]   ▆█▇▆▄▃▃▂▂▂▁▁▁▁▁▁
+```
+
+Write the multiplication: `MB` is a name, not a suffix, so `0.5MB` is a syntax error. The suffixes `k`, `M`, `B` and `T` are thousands, millions, billions and trillions, not bytes: `2B` is two billion. The ends of a range must be plain numbers, so put the constant outside the range, `(0.5 to 3) * MB`, or on both ends, `0.5 * MB to 3 * MB`.
+
+```console
+$ ubc -e '0.5MB'
+ubc: line 1, col 4: unexpected 'MB'
+```
+
+A `--set` value is read before the shared formulas load, so write a size there as a plain number: `--set 'photo_bytes = 500k to 3M'`, not `* MB`. The [system-design scenarios](../scenarios/README.md#system-design) use these sizes, with shared formulas for requests per second, storage, servers, caches and bandwidth.
 
 The constants are ordinary variables, so `--set` adapts them to your organisation, and the ones computed from them follow:
 

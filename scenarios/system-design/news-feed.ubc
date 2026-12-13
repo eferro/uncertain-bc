@@ -1,0 +1,49 @@
+# Question: with fan-out on write, how many feed writes a second does a news
+# feed take at the busiest hour, how much memory do the cached feeds need,
+# and how likely is the fan-out to pass a million writes a second?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/news-feed
+# Change an assumption, for example a network where people have more friends:
+#   ubc --set 'friends = 500 to 2000' --scenario system-design/news-feed
+# See which assumption matters most:
+#   ubc --sens fanout_peak --scenario system-design/news-feed
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by GB to read them. Fan-out on write, as in Xu's chapter 11, copies every
+# new post id into the cached feed of each of the poster's friends, so one
+# post costs as many writes as the poster has friends. The book sets the
+# scale at 10M daily users and caps friends at 5000; the typical poster has
+# far fewer, which is what this models. Celebrities with millions of
+# followers are the real problem, and the book fetches their posts on read
+# instead.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 11, for the design, the 10M daily users and the 5000
+# friends cap; the other ranges are typical experience.
+
+# Assumptions
+dau = 5M to 20M                   # daily active users; the book takes 10M
+users_per_dau = 2 to 4            # registered users for every daily one, each with a cached feed; typical experience
+posts_per_user = 0.5 to 3         # posts a daily user publishes a day; typical experience
+friends = 100 to 500              # friends of a typical poster; the book caps them at 5000, the median is far below
+peak_factor = 2 to 5              # busiest hour against the daily average; Xu takes 2 in chapter 2
+feed_length = 500                 # post ids kept in each cached feed; typical experience
+entry_bytes = 16 to 64            # bytes per cached entry: post id, author id and overhead; typical experience
+
+# Calculation
+post_qps = avg_qps(dau, posts_per_user)                                     # posts a second, on average
+fanout_peak = peak_qps(post_qps, peak_factor) * friends                     # feed writes a second at the busiest hour
+feed_cache_gb = dau * users_per_dau * feed_length * entry_bytes / GB        # memory for every user's cached feed
+
+# Result
+post_qps
+fanout_peak
+feed_cache_gb
+P(fanout_peak > 1M)               # how likely is the fan-out to pass a million writes a second?
+
+# Output (seed 1, 5000 samples):
+#   post_qps = ≈ 142   90% [45.6 … 436]   98% [28 … 770]   ▅█▆▅▄▃▂▂▂▁▁▁▁▁▁▁
+#   fanout_peak = ≈ 99.9k   90% [22.5k … 441k]   98% [11k … 790k]   ██▅▃▃▂▂▂▁▁▁▁▁▁▁▁
+#   feed_cache_gb = ≈ 457   90% [157 … 1310]   98% [100 … 2000]   ▅██▆▅▄▃▂▂▂▂▁▁▁▁▁
+#   P(fanout_peak > 1M) = <0.01

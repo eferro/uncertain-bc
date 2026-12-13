@@ -1,0 +1,52 @@
+# Question: how much new storage a day, CDN bill and bandwidth does a
+# YouTube-like service need, and how likely is the CDN to cost more than the
+# book's 150k dollars a day?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/video-streaming
+# Change an assumption, for example every view streaming the whole video,
+# as the book assumes (--set is read before the shared formulas, so write
+# sizes there as plain numbers, 200M rather than 200 * MB):
+#   ubc --set 'watched_bytes = 200M to 450M' --scenario system-design/video-streaming
+# See which assumption matters most:
+#   ubc --sens cdn_per_day --scenario system-design/video-streaming
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by GB or TB to read them; amounts are in dollars. This is the estimate of
+# Xu's chapter 14 with ranges instead of point values: the book takes 5M
+# daily users who watch 5 videos a day, 10% of them uploading one video of
+# 300 MB a day, and a CDN at 0.02 dollars a GB, and gets 150 TB of new
+# storage a day and 150k dollars a day of CDN. That bill needs every view to
+# stream the whole 300 MB; most views stop early and adaptive bitrate sends
+# less, which is why the bytes streamed per view are their own assumption.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 14, for the example and its point values; public price
+# lists of the CDN providers, for the price per GB; the other ranges are
+# typical experience.
+
+# Assumptions
+dau = 3M to 10M                   # daily active users; the book takes 5M
+views_per_user = 3 to 10          # videos a user watches a day; the book takes 5
+upload_share = 5% to 15%          # share of users who upload a video a day; the book takes 10%
+video_bytes = (100 to 600) * MB   # bytes stored per upload, every resolution; the book takes 300 MB
+watched_bytes = (50 to 300) * MB  # bytes streamed per view, after early stops and adaptive bitrate; the book streams the whole video
+cdn_price = 0.01 to 0.03          # dollars per GB the CDN serves; the book takes 0.02, volume discounts go lower
+
+# Calculation
+storage_tb_per_day = dau * upload_share * video_bytes / TB                  # new video stored a day
+streamed = dau * views_per_user * watched_bytes                             # bytes the CDN serves a day
+cdn_per_day = streamed / GB * cdn_price                                     # the CDN bill a day, in dollars
+egress_gbps = gbps(streamed)                                                # average bandwidth out of the CDN
+
+# Result
+storage_tb_per_day
+cdn_per_day
+egress_gbps
+P(cdn_per_day > 150k)             # how likely is the CDN to cost more than 150k dollars a day?
+
+# Output (seed 1, 5000 samples):
+#   storage_tb_per_day = ≈ 116   90% [33.9 … 398]   98% [20 … 650]   ▆█▇▅▄▃▂▂▂▂▁▁▁▁▁▁
+#   cdn_per_day = ≈ 63.8k   90% [16.1k … 233k]   98% [9400 … 390k]   ██▆▄▃▃▂▂▂▁▁▁▁▁▁▁
+#   egress_gbps = ≈ 339   90% [99.5 … 1100]   98% [58 … 1800]   ▇█▇▅▄▃▃▂▂▂▂▁▁▁▁▁
+#   P(cdn_per_day > 150k) = 0.15

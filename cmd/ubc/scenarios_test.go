@@ -128,6 +128,10 @@ func TestAreaHeading_CapitalisesTheArea(t *testing.T) {
 	assert.Equal(t, "### Reliability", areaHeading("reliability"))
 }
 
+func TestAreaHeading_SpellsAHyphenAsASpace(t *testing.T) {
+	assert.Equal(t, "### System design", areaHeading("system-design"))
+}
+
 func TestUncommentedAssumptions_ListsAssignmentsWithoutAComment(t *testing.T) {
 	model := "# Question: q?\nx = 1\n\n# Assumptions\na = 1 to 2   # why\nb = 3 to 4\n# a note\nc = 5\n# Calculation\nd = a + b\n"
 
@@ -312,7 +316,7 @@ func filesByArea(files []string) map[string][]string {
 }
 
 func areaHeading(area string) string {
-	return "### " + strings.ToUpper(area[:1]) + area[1:]
+	return "### " + strings.ToUpper(area[:1]) + strings.ReplaceAll(area[1:], "-", " ")
 }
 
 func uncommentedAssumptions(model string) []string {

@@ -1,0 +1,5 @@
+exec ubc --set 'friends = 500 to 2000' --scenario system-design/news-feed
+stdout '^P\(fanout_peak > 1M\) = 0\.17\n\z'
+exec ubc --sens fanout_peak --scenario system-design/news-feed
+stdout '^sensitivity of fanout_peak \(rank correlation\):\n'
+stdout '^  friends +\+0\.\d\d '

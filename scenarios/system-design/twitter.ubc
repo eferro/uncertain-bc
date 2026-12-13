@@ -1,0 +1,54 @@
+# Question: how many tweets a second and how much media storage does a
+# Twitter-like service need, and how likely is five years of media to take
+# more than 100 PB?
+#
+# Run it (it uses the shared formulas):
+#   ubc --scenario system-design/twitter
+# Change an assumption, for example one copy of the media, as the book counts it:
+#   ubc --set 'replicas = 1' --scenario system-design/twitter
+# See which assumption matters most:
+#   ubc --sens media_5y_pb --scenario system-design/twitter
+#
+# Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
+# by TB or PB to read them. This is the worked example of Xu's chapter 2
+# with ranges instead of point values: the book takes 300M monthly users,
+# 50% of them daily, 2 tweets a day, 10% of tweets with 1 MB of media and 5
+# years, and gets about 3500 tweets a second, a peak of 7000, 30 TB of media
+# a day and 55 PB in five years. The book counts one copy of the media; a
+# real store keeps three, which alone triples the answer.
+#
+# Sources: Alex Xu, System Design Interview - An Insider's Guide, vol. 1
+# (2020), chapter 2, for the example and its point values; the ranges
+# around them are typical experience.
+
+# Assumptions
+monthly_users = 200M to 400M      # monthly active users; the book takes 300M
+daily_share = 40% to 60%          # share of them active on a given day; the book takes 50%
+tweets_per_user = 1 to 4          # tweets a daily user posts a day; the book takes 2
+media_share = 5% to 15%           # share of tweets with an image or a video; the book takes 10%
+media_bytes = (0.5 to 3) * MB     # bytes of media in a tweet with media; the book takes 1 MB, videos push it up
+peak_factor = 2 to 5              # busiest hour against the daily average; the book takes 2, live events go higher
+replicas = 3                      # copies kept of every file, the usual default of distributed stores; the book counts 1
+years = 5                         # horizon; as in the book
+
+# Calculation
+daily_users = monthly_users * daily_share                                  # users active on a given day
+qps = avg_qps(daily_users, tweets_per_user)                                # tweets posted a second, on average
+peak = peak_qps(qps, peak_factor)                                          # tweets a second at the busiest hour
+media_per_day = daily_users * tweets_per_user * media_share                # tweets with media a day
+media_per_day_tb = media_per_day * media_bytes / TB                        # new media a day, one copy
+media_5y_pb = storage_bytes(media_per_day, media_bytes, years * days_per_year, replicas) / PB   # media kept over the horizon, every copy
+
+# Result
+qps
+peak
+media_per_day_tb
+media_5y_pb
+P(media_5y_pb > 100)              # how likely is five years of media to take more than 100 PB?
+
+# Output (seed 1, 5000 samples):
+#   qps = ≈ 3230   90% [1430 … 7100]   98% [1000 … 10.3k]   ▄▆█▇▆▅▄▃▃▂▂▂▁▁▁▁
+#   peak = ≈ 10.3k   90% [4000 … 25.9k]   98% [2700 … 41k]   ▅██▇▆▄▃▂▂▂▁▁▁▁▁▁
+#   media_per_day_tb = ≈ 29.5   90% [7.52 … 109]   98% [4.3 … 190]   ▇█▆▄▃▂▂▂▂▁▁▁▁▁▁▁
+#   media_5y_pb = ≈ 162   90% [41.2 … 597]   98% [23 … 1020]   ▇█▆▄▃▂▂▂▂▁▁▁▁▁▁▁
+#   P(media_5y_pb > 100) = 0.73

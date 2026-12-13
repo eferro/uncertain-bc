@@ -79,3 +79,4 @@ Template: Status, Effective date, Deciders, then Context, Decision, Consequences
 | [0069](0069-machine-output-rounded-to-ten-significant-figures.md) | `--plain` and `--json` round to 10 significant figures, the same on every platform (amends 0005) | Accepted | 2026-11-25 |
 | [0070](0070-statistics-of-samples-print-rounded.md) | Statistics of samples are estimates, printed with 3 significant figures (amends 0006) | Accepted | 2026-12-11 |
 | [0071](0071-scenario-source-prints-a-self-contained-file.md) | `--scenario-source` prints a file that runs on its own (amends 0054) | Accepted | 2026-12-11 |
+| [0072](0072-system-design-scenarios-and-data-size-constants.md) | System-design scenarios, with data sizes and per-second rates as shared constants (extends 0065) | Accepted | 2026-12-13 |

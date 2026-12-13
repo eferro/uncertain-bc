@@ -22,7 +22,7 @@ Every scenario ends with its **output block**: what `ubc --scenario <area>/<name
 
 ## Index
 
-`ubc` has no units: amounts are in euros in most scenarios and in dollars in the cloud ones, the currency providers bill in. To use your own currency, change the numbers; the calculation stays the same. Time conversions use the named constants of the [shared formulas](#reusable-formulas) (`hours_per_day`, `working_days_per_year`, `months_per_year`…), never a bare `60` or `12`; the [modelling guide](../docs/MODELLING.md#5-units) explains them. Every assumption says in its comment where its range comes from, and each scenario's `# Sources:` line names the published references it relies on, or says that the ranges come from typical experience when there is none.
+`ubc` has no units: amounts are in euros in most scenarios and in dollars in the cloud and system-design ones, the currency providers bill in; sizes in the system-design ones are in bytes, with the `MB`, `GB`, `TB`… constants to write and read them. To use your own currency, change the numbers; the calculation stays the same. Time conversions use the named constants of the [shared formulas](#reusable-formulas) (`hours_per_day`, `working_days_per_year`, `months_per_year`…), never a bare `60` or `12`; the [modelling guide](../docs/MODELLING.md#5-units) explains them. Every assumption says in its comment where its range comes from, and each scenario's `# Sources:` line names the published references it relies on, or says that the ranges come from typical experience when there is none.
 
 ### Start here
 
@@ -116,6 +116,20 @@ Five scenarios, one per area, that show what the catalogue does:
 | [annual-loss](risk/annual-loss.ubc) | What does a risk cost a year, and does a mitigation pay off? |
 | [data-breach](risk/data-breach.ubc) | What does a data breach cost, and what loss should we expect a year? |
 
+### System design
+
+The back-of-the-envelope estimates of system design interviews, from Alex Xu's *System Design Interview*, vol. 1, with ranges instead of point values. Each header gives the book's point result, so you can see how far the range lands from it and which assumption moves it most.
+
+| Scenario | Question |
+|----------|----------|
+| [twitter](system-design/twitter.ubc) | How many tweets a second and how much media storage does a Twitter-like service need? |
+| [url-shortener](system-design/url-shortener.ubc) | What traffic, storage and cache does a URL shortener need, and are 7 characters enough? |
+| [chat](system-design/chat.ubc) | How many chat servers hold every open connection at the busiest moment? |
+| [video-streaming](system-design/video-streaming.ubc) | What new storage, CDN bill and bandwidth does a YouTube-like service need? |
+| [file-storage](system-design/file-storage.ubc) | How much storage does a Google Drive-like service promise, and how much is really used? |
+| [news-feed](system-design/news-feed.ubc) | How many feed writes a second does fan-out on write cost? |
+| [rate-limiter](system-design/rate-limiter.ubc) | How much memory and how many Redis nodes does a distributed rate limiter need? |
+
 ## Reusable formulas
 
 [`formulas.ubc`](formulas.ubc) defines formulas that come up again and again as `ubc` user functions, each with a comment explaining it and where it comes from. `ubc --scenario <area>/<name>` loads them before the scenario by itself. To use them in your own model, load them with `--scenario formulas`: everything runs in one session, so the functions flow into the files that follow.
@@ -124,7 +138,7 @@ Five scenarios, one per area, that show what the catalogue does:
 $ ubc --scenario formulas my-model.ubc
 ```
 
-Inside the model, call them with plain or uncertain arguments, for example `lead_time(15 to 30, 3 to 6)` or `npv(50k, 2k to 4k, 0.01, 36)`. The file opens with conversion constants, each saying whether it counts working or calendar time (`minutes_per_hour`, `hours_per_day`, `hours_per_calendar_day`, `days_per_week`, `days_per_month`, `working_days_per_year`, `working_weeks_per_year`, `weeks_per_year`, `months_per_year`); use them instead of magic numbers, and change one for your organisation with `--set`, for example `--set 'hours_per_day = 7.5'`. The test suite runs every scenario after `formulas.ubc`, as `--scenario` does, so a scenario may use them.
+Inside the model, call them with plain or uncertain arguments, for example `lead_time(15 to 30, 3 to 6)` or `npv(50k, 2k to 4k, 0.01, 36)`. The file opens with conversion constants, each saying whether it counts working or calendar time (`seconds_per_minute`, `minutes_per_hour`, `hours_per_day`, `hours_per_calendar_day`, `seconds_per_calendar_day`, `days_per_week`, `days_per_month`, `working_days_per_year`, `working_weeks_per_year`, `weeks_per_year`, `months_per_year`, `days_per_year`) and decimal data sizes (`KB`, `MB`, `GB`, `TB`, `PB`, and `bits_per_byte`; write `(0.5 to 3) * MB`, since `0.5MB` is a syntax error); use them instead of magic numbers, and change one for your organisation with `--set`, for example `--set 'hours_per_day = 7.5'`. The test suite runs every scenario after `formulas.ubc`, as `--scenario` does, so a scenario may use them.
 
 ## Template
 
