@@ -191,7 +191,14 @@ $ ubc -e '0.5MB'
 ubc: line 1, col 4: unexpected 'MB'
 ```
 
-A `--set` value is read before the shared formulas load, so write a size there as a plain number: `--set 'photo_bytes = 500k to 3M'`, not `* MB`. The [system-design scenarios](../scenarios/README.md#system-design) use these sizes, with shared formulas for requests per second, storage, servers, caches and bandwidth.
+With `--scenario`, a `--set` value can use the shared constants and formulas too, so an override reads like the line it replaces. It sees only the shared file, not the model's own variables:
+
+```console
+$ ubc --set 'photo_bytes = 2 * MB' --scenario formulas -e 'photo_bytes / KB'
+2000
+```
+
+The [system-design scenarios](../scenarios/README.md#system-design) use these sizes, with shared formulas for requests per second, storage, servers, caches and bandwidth.
 
 The constants are ordinary variables, so `--set` adapts them to your organisation, and the ones computed from them follow:
 

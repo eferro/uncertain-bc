@@ -80,3 +80,4 @@ Template: Status, Effective date, Deciders, then Context, Decision, Consequences
 | [0070](0070-statistics-of-samples-print-rounded.md) | Statistics of samples are estimates, printed with 3 significant figures (amends 0006) | Accepted | 2026-12-11 |
 | [0071](0071-scenario-source-prints-a-self-contained-file.md) | `--scenario-source` prints a file that runs on its own (amends 0054) | Accepted | 2026-12-11 |
 | [0072](0072-system-design-scenarios-and-data-size-constants.md) | System-design scenarios, with data sizes and per-second rates as shared constants (extends 0065) | Accepted | 2026-12-13 |
+| [0073](0073-set-sees-the-shared-formulas.md) | `--set` sees the shared formulas (amends 0028, 0072) | Accepted | 2026-12-13 |

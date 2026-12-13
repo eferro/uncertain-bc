@@ -5,9 +5,8 @@
 # Run it (it uses the shared formulas):
 #   ubc --scenario system-design/video-streaming
 # Change an assumption, for example every view streaming the whole video,
-# as the book assumes (--set is read before the shared formulas, so write
-# sizes there as plain numbers, 200M rather than 200 * MB):
-#   ubc --set 'watched_bytes = 200M to 450M' --scenario system-design/video-streaming
+# as the book assumes:
+#   ubc --set 'watched_bytes = (200 to 450) * MB' --scenario system-design/video-streaming
 # See which assumption matters most:
 #   ubc --sens cdn_per_day --scenario system-design/video-streaming
 #

@@ -20,6 +20,22 @@ stdout '^team = 5\nrate = 10\n50\n$'
 exec ubc --set rate=20 --set 'team=rate / 10' model.ubc
 stdout '^40\n$'
 
+exec ubc --set 'size = 2.5 * MB' --scenario formulas -e 'size / KB'
+stdout '^2500\n$'
+
+exec ubc --set 'shift = 2 * hours_per_day' --scenario formulas -e 'shift'
+stdout '^16\n$'
+
+exec ubc --set 'working_days_per_year = 200' --set 'weeks = working_weeks_per_year' --scenario formulas -e 'weeks'
+stdout '^40\n$'
+
+exec ubc --echo --set 'hours_per_day = 7' --scenario formulas -e 'hours_per_day'
+stdout -count=1 '^hours_per_day = 7\n'
+stdout '^7\n\z'
+
+! exec ubc --set 'size = 2 * MB' -e 'size'
+stderr '^ubc: --set size: line 1, col 6: unknown variable ''MB''\n$'
+
 ! exec ubc --set team model.ubc
 ! stdout .
 stderr '^ubc: --set expects name=expr, got ''team''\n$'

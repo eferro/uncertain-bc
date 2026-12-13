@@ -46,6 +46,15 @@ func (s *Session) Evaluate(program string) ([]domain.Result, error) {
 	return results, err
 }
 
+// Load evaluates a program only for what it defines, as the shared formulas
+// are loaded for the --set overrides to use (ADR 0073): its names are not
+// listed and it joins no transcript, so the run that follows lists them in
+// its own order.
+func (s *Session) Load(program string) error {
+	_, err := domain.Evaluate(program, s.env)
+	return err
+}
+
 // Override fixes a variable from outside the program, as --set does: the
 // programs that follow cannot reassign it (ADR 0028).
 func (s *Session) Override(name, expr string) error {

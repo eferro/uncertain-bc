@@ -282,6 +282,8 @@ vps = ≈ 7.08   90% [5 … 9.91]   98% [4.3 … 11.6]   ▂▄▅▆▇██�
 saving = ≈ -59.7   90% [-89.3 … -39.1]   98% [-108 … -33]   ▁▁▂▂▂▃▄▅▇▇██▇▅▄▂
 ```
 
+With `--scenario`, the value can use the constants and formulas of the shared file, as the scenario does: `--set 'watched_bytes = (200 to 450) * MB'`.
+
 `--data NAME=FILE` does the same with observed data: `FILE` holds one plain number per line (no suffixes; blank lines are ignored), resampled like `[...]`. For example, `ubc --data lead=lead_times.txt model.ubc`. When both name the same variable, `--set` wins.
 
 ### Checks for CI: `--assert`

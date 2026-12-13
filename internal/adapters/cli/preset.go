@@ -29,14 +29,30 @@ func splitNamed(flagName, form, value string) (name, rest string, err error) {
 }
 
 // startSession applies the presets in order, the --data files before the
-// --set overrides so that overrides can use the data.
+// --set overrides so that overrides can use the data. With a scenario, the
+// shared formulas are loaded again before each preset, so an override can use
+// their constants and functions as computed from the earlier overrides
+// (ADR 0073).
 func startSession(opts options, settings application.Settings, stderr io.Writer) (*application.Session, int) {
 	session := application.NewSession(settings)
 	for _, p := range opts.presets {
+		if err := loadShared(session, opts.preloaded); err != nil {
+			reportError(source{name: formulas}, err, stderr)
+			return nil, exitCode(err)
+		}
 		if err := p.apply(session); err != nil {
 			reportError(source{name: p.flag()}, err, stderr)
 			return nil, exitCode(err)
 		}
 	}
 	return session, exitOK
+}
+
+// loadShared loads the shared formulas, always the first source of a
+// scenario, without listing their names before the overrides.
+func loadShared(session *application.Session, preloaded []source) error {
+	if len(preloaded) == 0 {
+		return nil
+	}
+	return session.Load(preloaded[0].program)
 }

@@ -221,3 +221,29 @@ func TestSession_VariablesAndLast_ListsLastOnce_WhenTheProgramAssignsIt(t *testi
 		{Name: "y", Value: domain.Scalar(2)},
 	}, session.VariablesAndLast())
 }
+
+func TestSession_Load_DefinesNamesForTheOverridesThatFollow(t *testing.T) {
+	session := application.NewSession(application.DefaultSettings())
+
+	require.NoError(t, session.Load("unit = 1000"))
+	require.NoError(t, session.Override("size", "2 * unit"))
+
+	value, err := session.Assert("size == 2000")
+	require.NoError(t, err)
+	assert.True(t, value.Holds())
+}
+
+func TestSession_Load_ListsNoVariableAndRecordsNoProgram(t *testing.T) {
+	session := application.NewSession(application.DefaultSettings())
+
+	require.NoError(t, session.Load("unit = 1000"))
+
+	assert.Empty(t, session.Variables())
+	assert.Empty(t, session.Transcript())
+}
+
+func TestSession_Load_ReportsTheProgramsError(t *testing.T) {
+	session := application.NewSession(application.DefaultSettings())
+
+	assert.Error(t, session.Load("unit = nothing"))
+}

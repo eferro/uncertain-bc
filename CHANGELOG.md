@@ -6,6 +6,8 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ### Changed
 
+- With `--scenario`, a `--set` value can use the constants and formulas of the shared file, so an override reads like the line it replaces: `--set 'watched_bytes = (200 to 450) * MB'` instead of `200M to 450M`. It still cannot use the model's own variables ([ADR 0073](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0073-set-sees-the-shared-formulas.md)).
+
 - The Claude Code skill knows the `system-design` scenarios, the size constants (`KB` … `PB`, write `(0.5 to 3) * MB`) and the system-design formulas, and needs ubc 1.2.0 or later; it offers to install it when an older one is found. It also names the shared cost-of-delay formula correctly, `delay_cost`.
 
 ## [1.2.0] - 2026-12-13

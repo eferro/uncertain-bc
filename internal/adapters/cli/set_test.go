@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 
@@ -103,4 +104,37 @@ func TestSet_AppliesToEveryWatchRun(t *testing.T) {
 
 func TestSet_IsListedInTheHelp(t *testing.T) {
 	assert.Contains(t, run(t, "", "--help").stdout, "--set NAME=EXPR")
+}
+
+func TestSet_UsesTheSharedFormulas_WhenAScenarioRuns(t *testing.T) {
+	want := outcome{code: 0, stdout: "6\n"}
+
+	assert.Equal(t, want, runWithCatalogue(t, "--set", "x = double(rate)", "--scenario", "formulas", "-e", "x"))
+}
+
+func TestSet_SeesTheSharedValuesAfterTheEarlierOverrides(t *testing.T) {
+	scenarios := fstest.MapFS{"formulas.ubc": {Data: []byte("unit = 10\nbig = unit * 100\n")}}
+	want := outcome{code: 0, stdout: "200\n"}
+
+	got := runApp(t, cli.App{Scenarios: scenarios}, "", "--set", "unit = 2", "--set", "x = big", "--scenario", "formulas", "-e", "x")
+
+	assert.Equal(t, want, got)
+}
+
+func TestSet_ReportsTheSharedFormulasError_WhenTheyFailToLoad(t *testing.T) {
+	scenarios := fstest.MapFS{"formulas.ubc": {Data: []byte("y = missing\n")}}
+	want := outcome{code: 1, stderr: "ubc: formulas: line 1, col 5: unknown variable 'missing'\n"}
+
+	got := runApp(t, cli.App{Scenarios: scenarios}, "", "--set", "x = y", "--scenario", "formulas", "-e", "x")
+
+	assert.Equal(t, want, got)
+}
+
+func TestSet_DoesNotListTheSharedNamesBeforeTheOverrides(t *testing.T) {
+	path := t.TempDir() + "/out.csv"
+
+	got := runWithCatalogue(t, "--set", "x = rate", "--samples", "1", "--samples-out", path, "--scenario", "formulas", "-e", "1")
+
+	assert.Equal(t, outcome{code: 0, stdout: "1\n"}, got)
+	assert.Equal(t, "x,rate,unused,last\n3,3,9,1\n", readOutput(t, path))
 }
