@@ -70,8 +70,8 @@ P(slow) = 0.39
 ## Flags
 
 - `--echo` prints assignments too, so every step of a model shows its uncertainty.
-- `--set 'name = expr'` replaces the model's value of `name`; everything computed from it follows. Repeatable. `--data name=file` does the same with observed data.
-- `--sens expr` ranks the uncertain variables by how strongly they move with `expr` (rank correlation, strongest first). Not with `--json` or `--plain`.
+- `--set 'name = expr'` replaces the model's value of `name`; everything computed from it follows. Repeatable. With `--scenario`, `expr` can use the shared constants and formulas (`(200 to 450) * MB`, `2 * hours_per_day`), never the model's own variables. `--data name=file` does the same with observed data.
+- `--sens expr` ranks the inputs of `expr` by how strongly it moves with them (rank correlation, strongest first). An input is a variable `expr` uses, directly or through others, whose value drew samples of its own (a range, a distribution, a list, `--data`); variables computed from inputs are left out. Not with `--json` or `--plain`.
 - `--assert 'cond'` exits 4 unless `cond` holds in every sample; state looser checks as probabilities: `--assert 'P(cost > 100k) < 0.1'`.
 - `--scenarios` lists the built-in catalogue; `--scenario NAME` runs one (after the shared formulas, before `-e` and files, so `--set`, `--sens` and the rest apply); `--scenario-source NAME` prints its source with the shared formulas it uses copied in, so the saved file runs alone; `--scenario formulas` loads only the shared formulas and the conversion and size constants.
 - `--json` prints one object per result: `kind` (`samples`, `scalar`, `probability`), `name` when labelled, and for samples `median`, `mean`, `stdev`, `p1`, `p5`, `p95`, `p99`, `n`, `dropped`. `--plain` prints only the median.

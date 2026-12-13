@@ -12,7 +12,7 @@ allowed-tools: Bash(ubc *) Bash(${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh)
 
 Run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh`. It prints `ubc X ready: PATH`; call ubc by that path when it is not plain `ubc`.
 
-Exit 1 means ubc is missing or older than 1.2.0. Tell the user it will install the latest release into `~/.local/bin` with the project's installer (checksum verified, no sudo), then run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh --install` and use the path it prints. On Windows, or without network access, give the user the install line for their system from <https://github.com/eferro/uncertain-bc#install> instead (PowerShell: `irm https://raw.githubusercontent.com/eferro/uncertain-bc/main/install.ps1 | iex`).
+Exit 1 means ubc is missing or older than 1.3.0. Tell the user it will install the latest release into `~/.local/bin` with the project's installer (checksum verified, no sudo), then run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh --install` and use the path it prints. On Windows, or without network access, give the user the install line for their system from <https://github.com/eferro/uncertain-bc#install> instead (PowerShell: `irm https://raw.githubusercontent.com/eferro/uncertain-bc/main/install.ps1 | iex`).
 
 ## 2. Build the model
 
@@ -54,7 +54,7 @@ P(loss > 0) = 0.10
 ```
 
 - **There are no units.** Keep one unit and one period per model, name them (`cost_eur_month`, `delay_weeks`), and convert with the constants that `--scenario formulas` loads (`hours_per_day`, `working_days_per_year`, `weeks_per_year`, `days_per_year`, `seconds_per_calendar_day`…) along with formulas such as `lead_time`, `delay_cost`, `ltv`, `annual_loss`, `npv`: `ubc --scenario formulas model.ubc`.
-- **Sizes are constants, not suffixes.** `KB`, `MB`, `GB`, `TB`, `PB` (decimal) and `bits_per_byte` come with the formulas: write `(0.5 to 3) * MB` and read with `/ TB`; `0.5MB` is a syntax error, and `B` is a billion, not a byte. In `--set`, which runs before the formulas load, write sizes as plain numbers (`500k to 3M`). For system design, the formulas `avg_qps`, `peak_qps`, `storage_bytes`, `servers`, `cache_bytes`, `keyspace` and `gbps` do the usual steps.
+- **Sizes are constants, not suffixes.** `KB`, `MB`, `GB`, `TB`, `PB` (decimal) and `bits_per_byte` come with the formulas: write `(0.5 to 3) * MB` and read with `/ TB`; `0.5MB` is a syntax error, and `B` is a billion, not a byte. With `--scenario`, a `--set` value can use them too, `--set 'photo_bytes = (0.5 to 3) * MB'`, but not the model's own variables. For system design, the formulas `avg_qps`, `peak_qps`, `storage_bytes`, `servers`, `cache_bytes`, `keyspace` and `gbps` do the usual steps.
 - **Count each uncertainty once.** No contingency on top of task ranges that already include surprises.
 - **Median, percentile or mean.** `≈` is the median, what probably happens; a commitment is a percentile, `p(x, 0.85)`; the mean is for totals of many repeated bets (a year of incidents), and for a wide lognormal it is far above the median.
 - **Check close calls for noise.** When two options are close or the answer is a small probability, rerun with `--seed 2` and `--seed 3`, or `-n 100000`. If the answer flips, say the options are equivalent as far as anyone knows.
@@ -63,7 +63,7 @@ P(loss > 0) = 0.10
 
 - An uncertain result prints `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`; a probability prints with two decimals.
 - Each `-e` is a separate program, and a program that prints one result prints it unlabelled. Run a file, or one `-e` with statements separated by `;`, so every result carries its name. To parse results, add `--json`: one object per result, with `name`, `median`, `p5`, `p95` and the rest.
-- `--sens` also lists intermediate variables built from the inputs; recommend researching the inputs, the assumptions at the top of the model.
+- `--sens` lists only the inputs the result depends on (the ranges, distributions and data it is built from), not the variables computed from them, so its top one or two lines are the assumptions to research first.
 - Tell the user, in their units: the answer to their question as a probability, the median and the 90% interval, the one or two assumptions that drive it and what would narrow them, and where the model file is so they can change it. Keep ubc's rounding (never `96.98057`), and say that the answer is only as good as the ranges.
 
 ## Reference

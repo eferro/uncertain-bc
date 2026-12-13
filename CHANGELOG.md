@@ -4,6 +4,10 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The Claude Code skill needs ubc 1.3.0 or later: it writes sizes in `--set` with the shared constants (`--set 'photo_bytes = (0.5 to 3) * MB'`) and reads `--sens` as a ranking of inputs, without skipping derived names by hand.
+
 ## [1.3.0] - 2026-12-13
 
 ### Changed
