@@ -69,7 +69,7 @@ Building is cheaper half of the time, so on the central value it is a coin toss;
 
 ## Find which assumption to research first
 
-Some ranges matter much more than others. `--sens EXPR` ranks the variables by how strongly the result moves with them, strongest first:
+Some ranges matter much more than others. `--sens EXPR` ranks the inputs, the ranges the result is computed from, by how strongly the result moves with them, strongest first:
 
 ```console
 $ ubc --sens days examples/project-estimate.ubc
@@ -77,7 +77,6 @@ days = ≈ 38.8   90% [29.6 … 51.8]   98% [26 … 60]   ▂▄▅▇███�
 P(days > 50) = 0.07
 round(p(days, 0.85)) = 46
 sensitivity of days (rank correlation):
-  work       +0.88  ██████████████████
   backend    +0.63  █████████████
   forgotten  +0.43  █████████
   frontend   +0.39  ████████
@@ -86,7 +85,7 @@ sensitivity of days (rank correlation):
   design     +0.17  ███
 ```
 
-`work` is the sum of the tasks, not an assumption, so skip it: the input to research first is `backend`. Spend an hour breaking it down, and the narrower range you get narrows the whole estimate:
+The input to research first is `backend`; `work`, the sum of the tasks, is computed from the inputs, so it is not listed. Spend an hour breaking it down, and the narrower range you get narrows the whole estimate:
 
 ```console
 $ ubc --set 'backend = 10 to 14' examples/project-estimate.ubc

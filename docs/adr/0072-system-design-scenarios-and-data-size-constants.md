@@ -1,6 +1,6 @@
 # ADR 0072: System-design scenarios, with data sizes and per-second rates as shared constants (extends 0065)
 
-- Status: Accepted, amended by [ADR 0073](0073-set-sees-the-shared-formulas.md)
+- Status: Accepted, amended by [ADR 0073](0073-set-sees-the-shared-formulas.md) and [ADR 0074](0074-sensitivity-ranks-only-the-inputs.md)
 - Effective date: 2026-12-13
 - Deciders: eduardo.ferro
 - Complements: [ADR 0043](0043-reusable-formulas-for-the-scenarios.md), [ADR 0048](0048-reliability-scenarios.md), [ADR 0065](0065-no-units-in-the-language.md)

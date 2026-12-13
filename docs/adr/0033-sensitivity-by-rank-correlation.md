@@ -1,6 +1,6 @@
 # ADR 0033: Sensitivity analysis by rank correlation, with `:sens` and `--sens`
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR 0074](0074-sensitivity-ranks-only-the-inputs.md)
 - Effective date: 2026-11-22
 - Deciders: eduardo.ferro
 - Complements: [ADR 0032](0032-export-samples-with-samples-out.md)

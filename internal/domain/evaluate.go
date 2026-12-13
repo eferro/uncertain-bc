@@ -55,6 +55,7 @@ type variable struct {
 
 func (v variable) evaluate(env Env) (Value, error) {
 	value, ok := env.variables[v.name]
+	env.read(v.name)
 	if !ok {
 		return nil, evalErrorAt(v.at, "unknown variable '%s'", v.name)
 	}
@@ -139,11 +140,12 @@ func (s statement) execute(env Env) (Value, error) {
 	if s.name != "" && env.overridden[s.name] {
 		return env.variables[s.name], nil
 	}
-	value, err := s.expr.evaluate(env)
+	value, o, err := env.traced(s.expr)
 	if err != nil {
 		return nil, err
 	}
 	env.variables[s.binding()] = value
+	env.origins[s.binding()] = o
 	return value, nil
 }
 

@@ -3,10 +3,26 @@ cmp stdout want.txt
 ! stderr .
 
 exec ubc --ascii --sens 'profit / 2' model.ubc
-stdout '^  profit  \+1\.00  #{20}\n  units   \+0\.98  #{20}\n'
+stdout '^sensitivity of profit / 2 \(rank correlation\):\n  units  \+0\.98  #{20}\n'
 
-exec ubc --sens 'units' -e 'units = 1 to 10' -e 'double = units * 2' -e 'other = 5 to 6'
-stdout '^  double  \+1\.00  ████████████████████\n'
+exec ubc --sens total chain.ubc
+stdout '^sensitivity of total \(rank correlation\):\n  a  \+\d\.\d\d .*\n  b  \+\d\.\d\d .*\n\z'
+
+exec ubc --sens bill mixed.ubc
+stdout '^  requests  \+'
+stdout '^  users     \+'
+
+exec ubc --sens r -e 'price = 1 to 2' -e 'units = 10 to 20' -e 'revenue(units) = units * price' -e 'r = revenue(5)'
+stdout '^sensitivity of r \(rank correlation\):\n  price  \+1\.00 .*\n\z'
+
+exec ubc --sens profit --set 'cost = 1k to 2k' --set 'units = cost / 2' model.ubc
+stdout '^sensitivity of profit \(rank correlation\):\n  (cost |price)  \+\d\.\d\d .*\n  (cost |price)  \+\d\.\d\d .*\n\z'
+
+exec ubc --sens 'units * 2' --data units=units.txt -e 'units'
+stdout '^  units  \+1\.00 '
+
+! exec ubc --sens units -e 'units = 1 to 10' -e 'double = units * 2' -e 'other = 5 to 6'
+stderr '^ubc: --sens units: needs other uncertain variables to compare with\n$'
 
 ! exec ubc --sens 2 model.ubc
 ! stdout .
@@ -33,6 +49,21 @@ price = 8 to 12
 units = 100 to 1000
 cost = 500 to 600
 profit = price * units - cost
+-- chain.ubc --
+a = 1 to 10
+b = 1 to 10
+mid = a * 2
+total = mid + b
+unrelated = 5 to 6
+side = a * 3
+-- mixed.ubc --
+users = 100 to 1000
+requests = users * (50 to 200)
+bill = requests * 2
+-- units.txt --
+3
+5
+8
 -- want.txt --
 sensitivity of profit (rank correlation):
   units  +0.98  ████████████████████

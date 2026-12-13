@@ -46,9 +46,12 @@ func (d definition) apply(c call, env Env, args []Value) (Value, error) {
 	}
 	scope := env
 	scope.variables = maps.Clone(env.variables)
+	scope.locals = map[string]bool{}
+	maps.Copy(scope.locals, env.locals)
 	scope.depth++
 	for i, param := range d.params {
 		scope.variables[param.text] = args[i]
+		scope.locals[param.text] = true
 	}
 	return d.body.evaluate(scope)
 }

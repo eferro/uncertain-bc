@@ -7,12 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-const perfectDrivers = "sensitivity of x (rank correlation):\n" +
-	"  double    +1.00  ████████████████████\n" +
-	"  opposite  -1.00  ████████████████████\n"
+const perfectDrivers = "sensitivity of opposite (rank correlation):\n" +
+	"  x  -1.00  ████████████████████\n"
 
 func TestSens_ListsTheVariablesThatDriveAnExpression(t *testing.T) {
-	got := interactive(t, "x = 1 to 10\ndouble = x * 2\nopposite = 0 - x\n:sens x\n")
+	got := interactive(t, "x = 1 to 10\ndouble = x * 2\nopposite = 0 - double\n:sens opposite\n")
 
 	assert.Equal(t, "", got.stderr)
 	assert.Contains(t, withoutPrompts(got.stdout), perfectDrivers)
@@ -40,17 +39,17 @@ func TestSens_ReportsWhatItCannotRank(t *testing.T) {
 }
 
 func TestSensFlag_ListsTheDriversAfterTheProgram(t *testing.T) {
-	got := run(t, "", "--sens", "x", "-e", "x = 1 to 10", "-e", "double = x * 2", "-e", "opposite = 0 - x", "-e", "3")
+	got := run(t, "", "--sens", "opposite", "-e", "x = 1 to 10", "-e", "double = x * 2", "-e", "opposite = 0 - double", "-e", "3")
 
 	assert.Equal(t, 0, got.code)
 	assert.Equal(t, "3\n"+perfectDrivers, got.stdout)
 }
 
 func TestSensFlag_RunsBeforeTheAssertions(t *testing.T) {
-	got := run(t, "", "--sens", "x", "--assert", "x < 0", "-e", "x = 1 to 10", "-e", "y = x")
+	got := run(t, "", "--sens", "y", "--assert", "x < 0", "-e", "x = 1 to 10", "-e", "y = x")
 
 	assert.Equal(t, 4, got.code)
-	assert.Contains(t, got.stdout, "  y  +1.00")
+	assert.Contains(t, got.stdout, "  x  +1.00")
 }
 
 func TestSensFlag_IsAnEvaluationError_WhenItCannotRank(t *testing.T) {

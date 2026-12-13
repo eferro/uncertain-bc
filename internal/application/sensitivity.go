@@ -22,12 +22,13 @@ type Driver struct {
 	Correlation float64
 }
 
-// Sensitivity ranks the uncertain variables by how strongly they move expr,
-// strongest first, without changing the session (ADR 0033). Sample i of
-// every variable belongs to the same scenario, so correlating them pairs
-// each input with the result it produced.
+// Sensitivity ranks the inputs expr depends on by how strongly they move it,
+// strongest first, without changing the session (ADR 0033, ADR 0074). Sample
+// i of every variable belongs to the same scenario, so correlating them pairs
+// each input with the result it produced. Variables computed from the inputs
+// only restate them, and the others cannot drive expr, so both are left out.
 func (s *Session) Sensitivity(expr string) ([]Driver, error) {
-	value, err := domain.Inspect(expr, s.env)
+	value, inputs, err := domain.Inspect(expr, s.env)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +36,7 @@ func (s *Session) Sensitivity(expr string) ([]Driver, error) {
 	if !ok {
 		return nil, ErrCertainTarget
 	}
-	drivers := s.driversOf(target, strings.TrimSpace(expr))
+	drivers := s.driversOf(target, inputs, strings.TrimSpace(expr))
 	if len(drivers) == 0 {
 		return nil, ErrNoDrivers
 	}
@@ -45,11 +46,11 @@ func (s *Session) Sensitivity(expr string) ([]Driver, error) {
 	return drivers, nil
 }
 
-func (s *Session) driversOf(target domain.SampleSet, self string) []Driver {
+func (s *Session) driversOf(target domain.SampleSet, inputs domain.Inputs, self string) []Driver {
 	var drivers []Driver
 	for _, v := range s.Variables() {
 		samples, ok := domain.Samples(v.Value)
-		if !ok || v.Name == self {
+		if !ok || !inputs[v.Name] || v.Name == self {
 			continue
 		}
 		if correlation, defined := domain.RankCorrelation(samples, target); defined {

@@ -6,11 +6,15 @@ import "errors"
 // assignments to name are skipped without being evaluated, so a value given
 // from outside a model wins over the model's own (ADR 0028).
 func Override(name, expr string, env Env) error {
-	value, err := evaluateExpression(expr, env)
+	parsed, err := parseExpression(expr)
 	if err != nil {
 		return err
 	}
-	env.bindOverride(name, value)
+	value, o, err := env.traced(parsed)
+	if err != nil {
+		return err
+	}
+	env.bindOverride(name, value, o)
 	return nil
 }
 
@@ -20,12 +24,13 @@ func OverrideData(name string, values []float64, env Env) error {
 	if len(values) == 0 {
 		return errors.New("no values to resample")
 	}
-	env.bindOverride(name, env.resample(values))
+	env.bindOverride(name, env.resample(values), origin{drew: true})
 	return nil
 }
 
-func (e Env) bindOverride(name string, value Value) {
+func (e Env) bindOverride(name string, value Value, o origin) {
 	e.variables[name] = value
+	e.origins[name] = o
 	e.overridden[name] = true
 }
 
@@ -33,14 +38,6 @@ func (e Env) bindOverride(name string, value Value) {
 func IsName(name string) bool {
 	tokens, err := lex(name)
 	return err == nil && tokens[0].kind == tokenIdent && tokens[0].text == name
-}
-
-func evaluateExpression(source string, env Env) (Value, error) {
-	expr, err := parseExpression(source)
-	if err != nil {
-		return nil, err
-	}
-	return expr.evaluate(env)
 }
 
 // parseExpression reads a source that must hold exactly one expression, as

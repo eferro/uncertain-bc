@@ -248,7 +248,7 @@ Flags:
       --assert EXPR   after the program, exit 4 unless EXPR certainly holds (repeatable)
       --samples-out FILE
                       after the program, write every variable's samples to FILE (.csv or .json)
-      --sens EXPR     after the program, rank the variables that drive EXPR's uncertainty
+      --sens EXPR     after the program, rank the inputs that drive EXPR's uncertainty
       --scenarios     list the built-in scenarios with the question each one answers
       --scenario NAME run a built-in scenario, e.g. team/replace-a-person, after the
                       shared formulas and before -e and files; 'formulas' loads only them
@@ -298,7 +298,7 @@ ubc: --assert P(x > 3) < 0.1 failed: 0.27 < 0.1
 
 ### Analysis: `--sens` and `--samples-out`
 
-`--sens EXPR` ranks the uncertain variables by how strongly they move with `EXPR` (Spearman's rank correlation), strongest first. A positive number means `EXPR` grows with the variable:
+`--sens EXPR` ranks the inputs of `EXPR` by how strongly it moves with them (Spearman's rank correlation), strongest first. An input is a variable whose value drew samples of its own (a range, a distribution, a list, `--data`) and that `EXPR` uses, directly or through other variables; variables computed from the inputs, such as `homelab` below, only restate them and are left out. A positive number means `EXPR` grows with the input:
 
 ```console
 $ ubc --sens saving examples/homelab.ubc
@@ -307,8 +307,6 @@ vps = ≈ 169   90% [94.7 … 295]   98% [75 … 380]   ▃▅▇▇█▇▆▅
 saving = ≈ 101   90% [21.5 … 229]   98% [-1.5 … 310]   ▃▅▆▇█▇▇▆▄▃▃▂▂▂▁▁
 sensitivity of saving (rank correlation):
   vps       +0.96  ███████████████████
-  homelab   -0.26  █████
-  power     -0.19  ████
   watts     -0.14  ███
   life      +0.13  ███
   price     -0.13  ███
@@ -411,7 +409,7 @@ Lines that start with `:` are commands; they work only in the REPL:
 | `:vars` | Show every variable with its summary |
 | `:hist EXPR` | Draw the histogram of `EXPR`, as `--hist` does |
 | `:plot EXPR FILE` | Write the histogram of `EXPR` to `FILE`, an `.svg` image or a `.png` |
-| `:sens EXPR` | Rank the variables that drive `EXPR`, as `--sens` does |
+| `:sens EXPR` | Rank the inputs that drive `EXPR`, as `--sens` does |
 | `:seed N` | Restart the random stream with seed `N` |
 | `:samples N` | Change the sample count; clears the variables, since their samples no longer fit |
 | `:save FILE` | Write the statements that worked to `FILE`, to run it later as a model |

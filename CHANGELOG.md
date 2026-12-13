@@ -6,8 +6,8 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ### Changed
 
+- `--sens` and `:sens` rank only the inputs of the expression: the variables it depends on, directly or through others, whose value drew samples of its own (a range, a distribution, a list, `--data`). Variables computed from the inputs, and variables the expression does not use, are no longer listed, so `--sens media_5y_pb --scenario system-design/twitter` shows its five assumptions instead of `qps` and `peak` above them. Models with intermediate variables print a shorter list ([ADR 0074](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0074-sensitivity-ranks-only-the-inputs.md)).
 - With `--scenario`, a `--set` value can use the constants and formulas of the shared file, so an override reads like the line it replaces: `--set 'watched_bytes = (200 to 450) * MB'` instead of `200M to 450M`. It still cannot use the model's own variables ([ADR 0073](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0073-set-sees-the-shared-formulas.md)).
-
 - The Claude Code skill knows the `system-design` scenarios, the size constants (`KB` … `PB`, write `(0.5 to 3) * MB`) and the system-design formulas, and needs ubc 1.2.0 or later; it offers to install it when an older one is found. It also names the shared cost-of-delay formula correctly, `delay_cost`.
 
 ## [1.2.0] - 2026-12-13

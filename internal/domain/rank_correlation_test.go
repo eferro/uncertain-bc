@@ -64,22 +64,3 @@ func TestRankCorrelation_IsUndefined_WhenEitherSideDoesNotVary(t *testing.T) {
 		assert.False(t, ok, "%v with %v", c.x, c.y)
 	}
 }
-
-func TestInspect_EvaluatesAnExpression_WithoutBindingLast(t *testing.T) {
-	env := domain.NewEnv(1, samples)
-	_, err := domain.Evaluate("x = 2", env)
-	require.NoError(t, err)
-
-	got, err := domain.Inspect("x * 3", env)
-
-	require.NoError(t, err)
-	assert.Equal(t, domain.Scalar(6), got)
-	_, bound := env.Variable("last")
-	assert.False(t, bound)
-}
-
-func TestInspect_RejectsMoreThanOneExpression(t *testing.T) {
-	_, err := domain.Inspect("1; 2", domain.NewEnv(1, samples))
-
-	assert.Error(t, err)
-}

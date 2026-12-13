@@ -90,7 +90,7 @@ Flags:
       --assert EXPR   after the program, exit 4 unless EXPR certainly holds (repeatable)
       --samples-out FILE
                       after the program, write every variable's samples to FILE (.csv or .json)
-      --sens EXPR     after the program, rank the variables that drive EXPR's uncertainty
+      --sens EXPR     after the program, rank the inputs that drive EXPR's uncertainty
       --scenarios     list the built-in scenarios with the question each one answers
       --scenario NAME run a built-in scenario, e.g. team/replace-a-person, after the
                       shared formulas and before -e and files; 'formulas' loads only them
@@ -309,7 +309,7 @@ func registerInputFlags(fs *flag.FlagSet, opts *options) {
 	fs.Var(&opts.data, "data", "set NAME to the numbers in FILE, one per line (repeatable)")
 	fs.Var(&opts.asserts, "assert", "exit 4 unless EXPR holds after the program (repeatable)")
 	fs.StringVar(&opts.samplesPath, "samples-out", "", "write every variable's samples to FILE (.csv or .json)")
-	fs.StringVar(&opts.sens, "sens", "", "rank the variables that drive the uncertainty of EXPR")
+	fs.StringVar(&opts.sens, "sens", "", "rank the inputs that drive the uncertainty of EXPR")
 	for _, name := range []string{"n", "samples"} {
 		fs.IntVar(&opts.samples, name, opts.samples, "Monte Carlo sample count")
 	}

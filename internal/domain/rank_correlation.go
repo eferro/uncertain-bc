@@ -62,13 +62,3 @@ func pearson(x, y []float64) (float64, bool) {
 	}
 	return sxy / math.Sqrt(sxx*syy), true
 }
-
-// Inspect evaluates one expression without binding anything, not even
-// last, so a question about the session leaves it as it was.
-func Inspect(source string, env Env) (Value, error) {
-	expr, err := parseExpression(source)
-	if err != nil {
-		return nil, err
-	}
-	return expr.evaluate(env)
-}

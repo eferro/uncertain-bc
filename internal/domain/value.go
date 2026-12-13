@@ -113,6 +113,9 @@ type Env struct {
 	variables  map[string]Value
 	functions  map[string]definition
 	overridden map[string]bool
+	origins    map[string]origin
+	locals     map[string]bool
+	trace      *trace
 	depth      int
 }
 
@@ -121,6 +124,7 @@ func NewEnv(seed uint64, samples int) Env {
 	return Env{
 		source: source, rng: rand.New(source), samples: samples,
 		variables: predefined(), functions: map[string]definition{}, overridden: map[string]bool{},
+		origins: map[string]origin{},
 	}
 }
 
@@ -143,10 +147,14 @@ func (e Env) WithSamples(samples int) Env {
 	return Env{
 		source: e.source, rng: e.rng, samples: samples,
 		variables: predefined(), functions: e.functions, overridden: map[string]bool{},
+		origins: map[string]origin{},
 	}
 }
 
 func (e Env) draw(sample func(*rand.Rand) float64) SampleSet {
+	if e.trace != nil {
+		e.trace.drew = true
+	}
 	set := make(SampleSet, e.samples)
 	for i := range set {
 		set[i] = sample(e.rng)

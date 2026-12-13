@@ -26,15 +26,15 @@ func driverNames(drivers []application.Driver) []string {
 }
 
 func TestSensitivity_RanksTheVariablesByHowStronglyTheyMoveTheTarget(t *testing.T) {
-	session := sessionWith(t, "noise = 1 to 2; a = 1 to 10; opposite = 0 - a; total = 10 * a + noise")
+	session := sessionWith(t, "noise = 1 to 2; a = 1 to 10; b = 1 to 10; total = 10 * a - 5 * b + noise")
 
 	drivers, err := session.Sensitivity("total")
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"a", "opposite", "noise"}, driverNames(drivers))
-	assert.Greater(t, drivers[0].Correlation, 0.9)
-	assert.Equal(t, -drivers[0].Correlation, drivers[1].Correlation)
-	assert.Less(t, drivers[2].Correlation, 0.5)
+	assert.Equal(t, []string{"a", "b", "noise"}, driverNames(drivers))
+	assert.Greater(t, drivers[0].Correlation, 0.8)
+	assert.Less(t, drivers[1].Correlation, -0.3)
+	assert.Less(t, drivers[2].Correlation, 0.1)
 }
 
 func TestSensitivity_LeavesOutPlainNumbersConstantsAndTheTargetItself(t *testing.T) {
@@ -46,13 +46,13 @@ func TestSensitivity_LeavesOutPlainNumbersConstantsAndTheTargetItself(t *testing
 	assert.Equal(t, []string{"x"}, driverNames(drivers))
 }
 
-func TestSensitivity_ComparesAnExpressionWithEveryVariable(t *testing.T) {
-	session := sessionWith(t, "x = 1 to 2; y = 3 to 4")
+func TestSensitivity_RanksOnlyTheInputsTheTargetDependsOn(t *testing.T) {
+	session := sessionWith(t, "x = 1 to 2; unrelated = 3 to 4; mid = x * 2; side = x * 3; t = mid + (1 to 2)")
 
-	drivers, err := session.Sensitivity("x")
+	drivers, err := session.Sensitivity("t")
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"y"}, driverNames(drivers))
+	assert.Equal(t, []string{"x"}, driverNames(drivers))
 }
 
 func TestSensitivity_CountsAnAssignedComparison_AsADriver(t *testing.T) {
@@ -67,12 +67,12 @@ func TestSensitivity_CountsAnAssignedComparison_AsADriver(t *testing.T) {
 }
 
 func TestSensitivity_RanksTheDriversOfAComparison(t *testing.T) {
-	session := sessionWith(t, "x = 1 to 2; y = 3 to 4")
+	session := sessionWith(t, "x = 1 to 2; y = 1 to 2; z = 1 to 2")
 
-	drivers, err := session.Sensitivity("x > 1.5")
+	drivers, err := session.Sensitivity("x > y")
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"x", "y"}, driverNames(drivers))
+	assert.ElementsMatch(t, []string{"x", "y"}, driverNames(drivers))
 }
 
 func TestSensitivity_FailsForAPlainNumber(t *testing.T) {
@@ -83,8 +83,8 @@ func TestSensitivity_FailsForAPlainNumber(t *testing.T) {
 	assert.ErrorIs(t, err, application.ErrCertainTarget)
 }
 
-func TestSensitivity_Fails_WhenNoOtherVariableIsUncertain(t *testing.T) {
-	session := sessionWith(t, "x = 1 to 2; y = 3")
+func TestSensitivity_Fails_WhenTheTargetDependsOnNoOtherInput(t *testing.T) {
+	session := sessionWith(t, "x = 1 to 2; y = 3; z = 4 to 5")
 
 	_, err := session.Sensitivity("x")
 
