@@ -1,5 +1,5 @@
 exec ubc --set 'fix_weeks = 20 to 40' --scenario engineering/debt-cost
-stdout '^P\(fix_cost < yearly_saving\) = 0\.07\n\z'
-exec ubc --sens yearly_cost --scenario engineering/debt-cost
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^fix_pays_off = 0\.07\n\z'
+exec ubc --sens yearly_cost_eur --scenario engineering/debt-cost
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  hours_lost +\+0\.\d\d '

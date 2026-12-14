@@ -7,7 +7,7 @@
 # Change an assumption, for example a bigger increase that drives more away:
 #   ubc --set 'increase = 30%' --set 'lost = 10% to 30%' --scenario product/price-change
 # See which assumption matters most:
-#   ubc --sens gain --scenario product/price-change
+#   ubc --sens gain_eur --scenario product/price-change
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros a year.
 # The change pays off while the share lost stays under increase / (1 +
@@ -25,15 +25,15 @@ lost = 3% to 12%                  # share of customers who leave because of it; 
 # Calculation
 before = customers * price * months_per_year                     # yearly revenue today
 after = before * (1 - lost) * (1 + increase)                     # fewer customers paying more
-gain = after - before                                            # what the change adds a year
+gain_eur = after - before                                        # what the change adds a year
 breakeven = increase / (1 + increase)                            # the share we can lose before it stops paying
 
 # Result
-gain
+gain_eur
 breakeven
-P(gain > 0)                       # how likely is the price change to increase revenue?
+P(gain_eur > 0)                   # how likely is the price change to increase revenue?
 
 # Output (seed 1, 5000 samples):
-#   gain = ≈ 47k   90% [7730 … 72.2k]   98% [-19k … 83k]   ▁▁▁▂▂▃▃▄▅▇██▇▅▃▂
+#   gain_eur = ≈ 47k   90% [7730 … 72.2k]   98% [-19k … 83k]   ▁▁▁▂▂▃▃▄▅▇██▇▅▃▂
 #   breakeven = 0.1304347826
-#   P(gain > 0) = 0.97
+#   P(gain_eur > 0) = 0.97

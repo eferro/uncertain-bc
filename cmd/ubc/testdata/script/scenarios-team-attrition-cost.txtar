@@ -1,5 +1,5 @@
 exec ubc --set 'people = 100' --scenario team/attrition-cost
-stdout '^P\(yearly_cost > 500k\) = 0\.88\n\z'
-exec ubc --sens yearly_cost --scenario team/attrition-cost
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^P\(yearly_cost_eur > 500k\) = 0\.88\n\z'
+exec ubc --sens yearly_cost_eur --scenario team/attrition-cost
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  replacement_cost +\+0\.69 '

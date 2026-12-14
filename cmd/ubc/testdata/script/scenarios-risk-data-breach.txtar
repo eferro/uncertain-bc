@@ -1,5 +1,5 @@
 exec ubc --set 'records = 1k to 20k' --scenario risk/data-breach
-stdout '^P\(breach_cost > 5M\) = 0\.01\n\z'
-exec ubc --sens breach_cost --scenario risk/data-breach
-stdout '^sensitivity of breach_cost \(rank correlation\):\n'
+stdout '^P\(breach_cost_eur > 5M\) = 0\.01\n\z'
+exec ubc --sens breach_cost_eur --scenario risk/data-breach
+stdout '^sensitivity of breach_cost_eur \(rank correlation\):\n'
 stdout '^  records +\+0\.\d\d '

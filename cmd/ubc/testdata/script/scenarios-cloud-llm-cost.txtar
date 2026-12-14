@@ -1,5 +1,5 @@
 exec ubc --set 'input_tokens = 300 to 1k' --scenario cloud/llm-cost
-stdout '^P\(monthly_cost > 3k\) = 0\.07\n\z'
-exec ubc --sens monthly_cost --scenario cloud/llm-cost
-stdout '^sensitivity of monthly_cost \(rank correlation\):\n'
+stdout '^P\(monthly_cost_usd > 3k\) = 0\.07\n\z'
+exec ubc --sens monthly_cost_usd --scenario cloud/llm-cost
+stdout '^sensitivity of monthly_cost_usd \(rank correlation\):\n'
 stdout '^  requests_per_user +\+0\.\d\d '

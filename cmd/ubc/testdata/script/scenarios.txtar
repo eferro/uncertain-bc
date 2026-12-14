@@ -1,5 +1,5 @@
 exec ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person
-stdout '^P\(total > 50k\) = 0\.43\n'
+stdout '^P\(total_eur > 50k\) = 0\.43\n'
 
-exec ubc --sens total --scenario team/replace-a-person
-stdout '^sensitivity of total \(rank correlation\):\n  value_per_month +\+0\.74 '
+exec ubc --sens total_eur --scenario team/replace-a-person
+stdout '^sensitivity of total_eur \(rank correlation\):\n  value_per_month +\+0\.74 '

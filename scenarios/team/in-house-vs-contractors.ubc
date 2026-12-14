@@ -7,7 +7,7 @@
 # Change an assumption, for example contractors from a cheaper market:
 #   ubc --set 'day_rate = 300 to 500' --scenario team/in-house-vs-contractors
 # See which assumption matters most:
-#   ubc --sens in_house --scenario team/in-house-vs-contractors
+#   ubc --sens in_house_eur --scenario team/in-house-vs-contractors
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros for one
 # year. Only the money is compared: knowledge that stays in the company when
@@ -29,18 +29,19 @@ agency_rate = 450 to 900          # an agency's day rate per engineer, managemen
 coordination = 0.1 to 0.3         # extra share of the bill spent on your side: specs, reviews; typical experience
 
 # Calculation
-in_house = engineers * (loaded_cost(salary, overhead) + hiring)                 # salaries plus hiring
-contractors = engineers * (day_rate * billable_days + contractor_ramp_up)       # rates plus ramp-up
-outsourcing = engineers * agency_rate * billable_days * (1 + coordination)      # rates plus coordination
+in_house_eur = engineers * (loaded_cost(salary, overhead) + hiring)             # salaries plus hiring
+contractors_eur = engineers * (day_rate * billable_days + contractor_ramp_up)   # rates plus ramp-up
+outsourcing_eur = engineers * agency_rate * billable_days * (1 + coordination)  # rates plus coordination
+in_house_cheapest = in_house_eur < min(contractors_eur, outsourcing_eur)        # 1 in the samples where hiring is the cheapest option
 
 # Result
-in_house
-contractors
-outsourcing
-P(in_house < min(contractors, outsourcing))   # how likely is hiring to be the cheapest option?
+in_house_eur
+contractors_eur
+outsourcing_eur
+in_house_cheapest                 # how likely is hiring to be the cheapest option?
 
 # Output (seed 1, 5000 samples):
-#   in_house = ≈ 328k   90% [264k … 407k]   98% [230k … 450k]   ▂▃▄▅▇███▇▆▅▃▃▂▂▁
-#   contractors = ≈ 361k   90% [277k … 472k]   98% [240k … 530k]   ▂▃▄▆▇██▇▆▅▄▃▂▂▂▁
-#   outsourcing = ≈ 476k   90% [330k … 686k]   98% [280k … 810k]   ▃▄▆▇██▇▆▅▄▃▃▂▂▂▁
-#   L40: 0.66
+#   in_house_eur = ≈ 328k   90% [264k … 407k]   98% [230k … 450k]   ▂▃▄▅▇███▇▆▅▃▃▂▂▁
+#   contractors_eur = ≈ 361k   90% [277k … 472k]   98% [240k … 530k]   ▂▃▄▆▇██▇▆▅▄▃▂▂▂▁
+#   outsourcing_eur = ≈ 476k   90% [330k … 686k]   98% [280k … 810k]   ▃▄▆▇██▇▆▅▄▃▃▂▂▂▁
+#   in_house_cheapest = 0.66

@@ -22,7 +22,7 @@ Every scenario ends with its **output block**: what `ubc --scenario <area>/<name
 
 ## Index
 
-`ubc` has no units: amounts are in euros in most scenarios and in dollars in the cloud and system-design ones, the currency providers bill in; sizes in the system-design ones are in bytes, with the `MB`, `GB`, `TB`… constants to write and read them. To use your own currency, change the numbers; the calculation stays the same. Time conversions use the named constants of the [shared formulas](#reusable-formulas) (`hours_per_day`, `working_days_per_year`, `months_per_year`…), never a bare `60` or `12`; the [modelling guide](../docs/MODELLING.md#5-units) explains them. Every assumption says in its comment where its range comes from, and each scenario's `# Sources:` line names the published references it relies on, or says that the ranges come from typical experience when there is none.
+`ubc` has no units: amounts are in euros in most scenarios and in dollars in the cloud and system-design ones, the currency providers bill in, and every amount a scenario prints carries its currency in its name (`total_eur`, `monthly_cost_usd`), so the output says which one it is; sizes in the system-design ones are in bytes, with the `MB`, `GB`, `TB`… constants to write and read them. To use your own currency, change the numbers; the calculation stays the same. Time conversions use the named constants of the [shared formulas](#reusable-formulas) (`hours_per_day`, `working_days_per_year`, `months_per_year`…), never a bare `60` or `12`; the [modelling guide](../docs/MODELLING.md#5-units) explains them. Every assumption says in its comment where its range comes from, and each scenario's `# Sources:` line names the published references it relies on, or says that the ranges come from typical experience when there is none.
 
 ### Start here
 
@@ -149,7 +149,7 @@ Every scenario lives in `scenarios/<area>/<name>.ubc` and follows the same shape
 3. **Sources**: a `# Sources:` line in the header that names the published references the ranges rely on (a book, a report, a public price list), or says that they come from typical experience when there is none. Never invent a reference.
 4. **Assumptions**: one variable per line, each with its range (`a to b` is a 90% confidence interval) and a comment on where the range comes from: typical experience, an industry rule of thumb or a named source.
 5. **Calculation**: each step with a short comment explaining it.
-6. **Result**: the final value, and a `P(...)` line that answers the question.
+6. **Result**: the final value, and a line that answers the question: `P(...)`, or, when the comparison is too long to read as a label (over 30 characters), a variable that holds it, `fix_pays_off = fix_cost_eur < yearly_saving_eur` in the calculation and `fix_pays_off` here. An amount the scenario prints ends with its currency, `_eur` or `_usd`.
 7. **Output**: the block `make scenario-outputs` writes after the result; do not write it yourself.
 
 ```
@@ -169,10 +169,11 @@ Every scenario lives in `scenarios/<area>/<name>.ubc` and follows the same shape
 
 # Calculation
 <step> = <expression>        # what this step adds up
+<result>_eur = <expression>  # an amount, named with its currency
 
 # Result
-<result>
-P(<result> > <threshold>)    # the answer to the question
+<result>_eur
+P(<result>_eur > <threshold>)  # the answer to the question
 
 # Output (seed 1, 5000 samples):
 #   <written by make scenario-outputs>

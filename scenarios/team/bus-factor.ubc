@@ -7,7 +7,7 @@
 # Change an assumption, for example a system that is easy to pick up:
 #   ubc --set 'recovery_months = 1 to 2' --scenario team/bus-factor
 # See which assumption matters most:
-#   ubc --sens yearly_risk --scenario team/bus-factor
+#   ubc --sens yearly_risk_eur --scenario team/bus-factor
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros.
 #
@@ -25,15 +25,16 @@ cross_training = 5k               # two weeks of one engineer spreading the know
 
 # Calculation
 recovery = recovery_months * people_recovering * value_per_month   # work spent learning the system again
-impact = recovery + incident_chance * incident_cost                # what the person leaving costs
-yearly_risk = annual_loss(leave_rate, impact)                      # expected loss per year
+impact_eur = recovery + incident_chance * incident_cost            # what the person leaving costs
+yearly_risk_eur = annual_loss(leave_rate, impact_eur)              # expected loss per year
+risk_beats_training = yearly_risk_eur > cross_training             # 1 in the samples where the risk is worth more than cross-training
 
 # Result
-impact
-yearly_risk
-P(yearly_risk > cross_training)   # how likely is the risk to be worth more than spreading the knowledge?
+impact_eur
+yearly_risk_eur
+risk_beats_training               # how likely is the risk to be worth more than spreading the knowledge?
 
 # Output (seed 1, 5000 samples):
-#   impact = ≈ 54.7k   90% [25.9k … 116k]   98% [18k … 160k]   ▃▆██▇▆▅▄▃▂▂▂▂▁▁▁
-#   yearly_risk = ≈ 6970   90% [2880 … 16.7k]   98% [2000 … 24k]   ▄▇█▇▆▅▄▃▂▂▂▂▁▁▁▁
-#   L34: 0.73
+#   impact_eur = ≈ 54.7k   90% [25.9k … 116k]   98% [18k … 160k]   ▃▆██▇▆▅▄▃▂▂▂▂▁▁▁
+#   yearly_risk_eur = ≈ 6970   90% [2880 … 16.7k]   98% [2000 … 24k]   ▄▇█▇▆▅▄▃▂▂▂▂▁▁▁▁
+#   risk_beats_training = 0.73

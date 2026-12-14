@@ -1,5 +1,5 @@
 exec ubc --set 'usage = 20k to 60k' --scenario cloud/reserved-capacity
-stdout '^P\(savings > 0\) = 0\.44\n\z'
-exec ubc --sens savings --scenario cloud/reserved-capacity
-stdout '^sensitivity of savings \(rank correlation\):\n'
+stdout '^P\(savings_usd > 0\) = 0\.44\n\z'
+exec ubc --sens savings_usd --scenario cloud/reserved-capacity
+stdout '^sensitivity of savings_usd \(rank correlation\):\n'
 stdout '^  usage +\+0\.\d\d '

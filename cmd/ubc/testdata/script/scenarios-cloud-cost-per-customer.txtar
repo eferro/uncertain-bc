@@ -1,5 +1,5 @@
 exec ubc --set 'customers = 1k to 3k' --scenario cloud/cost-per-customer
 stdout '^P\(infra_share > 30%\) = 0\.03\n\z'
-exec ubc --sens cost_per_customer --scenario cloud/cost-per-customer
-stdout '^sensitivity of cost_per_customer \(rank correlation\):\n'
+exec ubc --sens cost_per_customer_usd --scenario cloud/cost-per-customer
+stdout '^sensitivity of cost_per_customer_usd \(rank correlation\):\n'
 stdout '^  customers +-0\.\d\d '

@@ -1,5 +1,5 @@
 exec ubc --set 'mitigation_cost = 5k to 15k' --scenario risk/annual-loss
-stdout '^P\(net_benefit > 0\) = 0\.86\n\z'
-exec ubc --sens net_benefit --scenario risk/annual-loss
-stdout '^sensitivity of net_benefit \(rank correlation\):\n'
+stdout '^P\(net_benefit_eur > 0\) = 0\.86\n\z'
+exec ubc --sens net_benefit_eur --scenario risk/annual-loss
+stdout '^sensitivity of net_benefit_eur \(rank correlation\):\n'
 stdout '^  impact +\+0\.\d\d '

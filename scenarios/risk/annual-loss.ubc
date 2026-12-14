@@ -7,7 +7,7 @@
 # Change an assumption, for example a cheaper mitigation:
 #   ubc --set 'mitigation_cost = 5k to 15k' --scenario risk/annual-loss
 # See which assumption matters most:
-#   ubc --sens net_benefit --scenario risk/annual-loss
+#   ubc --sens net_benefit_eur --scenario risk/annual-loss
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. The
 # annual loss expectancy is the loss to expect on average each year, not
@@ -26,19 +26,19 @@ residual = 20% to 50%             # share of the probability left once mitigated
 mitigation_cost = 20k to 50k      # what the mitigation costs a year: licences, time, upkeep; vendor quotes
 
 # Calculation
-loss_before = annual_loss(probability, impact)              # expected loss a year without the mitigation
-loss_after = annual_loss(probability * residual, impact)    # expected loss a year with it
-avoided_loss = loss_before - loss_after                     # what the mitigation saves a year
-net_benefit = avoided_loss - mitigation_cost                # positive when it pays off
+loss_before_eur = annual_loss(probability, impact)            # expected loss a year without the mitigation
+loss_after_eur = annual_loss(probability * residual, impact)  # expected loss a year with it
+avoided_loss = loss_before_eur - loss_after_eur               # what the mitigation saves a year
+net_benefit_eur = avoided_loss - mitigation_cost              # positive when it pays off
 
 # Result
-loss_before
-loss_after
-net_benefit
-P(net_benefit > 0)                # how likely is the mitigation to pay off?
+loss_before_eur
+loss_after_eur
+net_benefit_eur
+P(net_benefit_eur > 0)            # how likely is the mitigation to pay off?
 
 # Output (seed 1, 5000 samples):
-#   loss_before = ≈ 34.9k   90% [8710 … 139k]   98% [4800 … 250k]   ██▆▄▃▂▂▂▁▁▁▁▁▁▁▁
-#   loss_after = ≈ 11.1k   90% [2550 … 48.2k]   98% [1300 … 89k]   █▇▅▃▃▂▂▁▁▁▁▁▁▁▁▁
-#   net_benefit = ≈ -8250   90% [-33.7k … 61.3k]   98% [-47k … 150k]   ▂▅█▇▄▃▂▂▂▁▁▁▁▁▁▁
-#   P(net_benefit > 0) = 0.36
+#   loss_before_eur = ≈ 34.9k   90% [8710 … 139k]   98% [4800 … 250k]   ██▆▄▃▂▂▂▁▁▁▁▁▁▁▁
+#   loss_after_eur = ≈ 11.1k   90% [2550 … 48.2k]   98% [1300 … 89k]   █▇▅▃▃▂▂▁▁▁▁▁▁▁▁▁
+#   net_benefit_eur = ≈ -8250   90% [-33.7k … 61.3k]   98% [-47k … 150k]   ▂▅█▇▄▃▂▂▂▁▁▁▁▁▁▁
+#   P(net_benefit_eur > 0) = 0.36

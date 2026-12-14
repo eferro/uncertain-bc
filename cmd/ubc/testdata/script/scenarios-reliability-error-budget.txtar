@@ -1,5 +1,5 @@
 exec ubc --set 'slo = 99.5%' --scenario reliability/error-budget
-stdout '^L38: <0\.01\n\z'
+stdout '^budget_overspent = <0\.01\n\z'
 exec ubc --sens expected_minutes --scenario reliability/error-budget
 stdout '^sensitivity of expected_minutes \(rank correlation\):\n'
 stdout '^  minutes_per_incident +\+0\.\d\d '

@@ -1,5 +1,5 @@
 exec ubc --set 'recovery_months = 1 to 2' --scenario team/bus-factor
-stdout '^L34: 0\.21\n\z'
-exec ubc --sens yearly_risk --scenario team/bus-factor
-stdout '^sensitivity of yearly_risk \(rank correlation\):\n'
+stdout '^risk_beats_training = 0\.21\n\z'
+exec ubc --sens yearly_risk_eur --scenario team/bus-factor
+stdout '^sensitivity of yearly_risk_eur \(rank correlation\):\n'
 stdout '^  recovery_months +\+0\.\d\d '

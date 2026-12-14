@@ -7,7 +7,7 @@
 # Change an assumption, for example a pipeline sped up to five to eight minutes:
 #   ubc --set 'minutes_waiting = 5 to 8' --scenario engineering/slow-ci
 # See which assumption matters most:
-#   ubc --sens yearly_cost --scenario engineering/slow-ci
+#   ubc --sens yearly_cost_eur --scenario engineering/slow-ci
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. Not all
 # the waiting is lost: people switch to something else, so only the idle
@@ -28,14 +28,14 @@ overhead = 1.25 to 1.4            # taxes, benefits and equipment on top of the 
 # Calculation
 hour_cost = loaded_cost(hourly_salary, overhead)                                                                # what an hour of a person costs the company
 hours_lost = people * builds_per_day * minutes_waiting * idle_share * working_days_per_year / minutes_per_hour  # person-hours lost waiting in a year
-yearly_cost = hours_lost * hour_cost                                                                            # what those hours cost
+yearly_cost_eur = hours_lost * hour_cost                                                                        # what those hours cost
 
 # Result
 hours_lost
-yearly_cost
-P(yearly_cost > 100k)             # how likely is the slow pipeline to cost more than 100k euros a year?
+yearly_cost_eur
+P(yearly_cost_eur > 100k)         # how likely is the slow pipeline to cost more than 100k euros a year?
 
 # Output (seed 1, 5000 samples):
 #   hours_lost = ≈ 1850   90% [774 … 4450]   98% [520 … 6300]   ▄▇█▇▆▅▄▃▂▂▂▂▁▁▁▁
-#   yearly_cost = ≈ 103k   90% [39.9k … 264k]   98% [26k … 370k]   ▄▇█▇▆▅▄▃▂▂▂▂▁▁▁▁
-#   P(yearly_cost > 100k) = 0.52
+#   yearly_cost_eur = ≈ 103k   90% [39.9k … 264k]   98% [26k … 370k]   ▄▇█▇▆▅▄▃▂▂▂▂▁▁▁▁
+#   P(yearly_cost_eur > 100k) = 0.52

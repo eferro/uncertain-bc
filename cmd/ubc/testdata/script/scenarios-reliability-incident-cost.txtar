@@ -1,5 +1,5 @@
 exec ubc --set 'mttr_hours = 0.5 to 2' --scenario reliability/incident-cost
-stdout '^P\(yearly_cost > 500k\) = 0\.09\n\z'
-exec ubc --sens yearly_cost --scenario reliability/incident-cost
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^P\(yearly_cost_eur > 500k\) = 0\.09\n\z'
+exec ubc --sens yearly_cost_eur --scenario reliability/incident-cost
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  downtime_cost +\+0\.\d\d '

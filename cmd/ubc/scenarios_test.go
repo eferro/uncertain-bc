@@ -110,6 +110,14 @@ func TestScenarios_EveryAssumptionHasAComment(t *testing.T) {
 	}
 }
 
+func TestScenarios_EveryResultPrintsUnderItsName(t *testing.T) {
+	for file, content := range scenarioContents(t) {
+		t.Run(file, func(t *testing.T) {
+			assert.NotRegexp(t, `(?m)^#   L\d+: `, content, "name a long question: name = comparison, then name")
+		})
+	}
+}
+
 func TestSection_ReturnsTheLinesUpToTheNextHeading(t *testing.T) {
 	index := "# Title\n### Team\na\nb\n### Cloud\nc\n## Formulas\nd\n"
 

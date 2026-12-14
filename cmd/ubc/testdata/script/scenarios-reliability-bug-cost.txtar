@@ -1,5 +1,5 @@
 exec ubc --set 'customer_impact = 200 to 2k' --scenario reliability/bug-cost
-stdout '^L40: 0\.18\n\z'
-exec ubc --sens production_cost --scenario reliability/bug-cost
-stdout '^sensitivity of production_cost \(rank correlation\):\n'
+stdout '^production_over_10x_qa = 0\.18\n\z'
+exec ubc --sens production_cost_eur --scenario reliability/bug-cost
+stdout '^sensitivity of production_cost_eur \(rank correlation\):\n'
 stdout '^  customer_impact +\+0\.\d\d '

@@ -7,7 +7,7 @@
 # Change an assumption, for example a fix that takes much longer:
 #   ubc --set 'fix_weeks = 20 to 40' --scenario engineering/debt-cost
 # See which assumption matters most:
-#   ubc --sens yearly_cost --scenario engineering/debt-cost
+#   ubc --sens yearly_cost_eur --scenario engineering/debt-cost
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. A fix
 # rarely gives back every lost hour, so only the recovered share counts
@@ -26,19 +26,20 @@ fix_weeks = 4 to 16               # engineer-weeks to fix it; ask the people who
 recovered = 60% to 90%            # share of the lost hours the fix gives back; typical experience
 
 # Calculation
-hour_cost = loaded_cost(hourly_salary, overhead)                        # what an hour of a person costs the company
-yearly_cost = people * hours_lost * working_weeks_per_year * hour_cost  # the cost of not fixing it, every year
-fix_cost = fix_weeks * days_per_week * hours_per_day * hour_cost        # the cost of fixing it once
-yearly_saving = yearly_cost * recovered                                 # what the fix gives back every year
+hour_cost = loaded_cost(hourly_salary, overhead)                            # what an hour of a person costs the company
+yearly_cost_eur = people * hours_lost * working_weeks_per_year * hour_cost  # the cost of not fixing it, every year
+fix_cost_eur = fix_weeks * days_per_week * hours_per_day * hour_cost        # the cost of fixing it once
+yearly_saving_eur = yearly_cost_eur * recovered                             # what the fix gives back every year
+fix_pays_off = fix_cost_eur < yearly_saving_eur                             # 1 in the samples where the fix pays for itself within a year
 
 # Result
-yearly_cost
-yearly_saving
-fix_cost
-P(fix_cost < yearly_saving)       # how likely is the fix to pay for itself within a year?
+yearly_cost_eur
+yearly_saving_eur
+fix_cost_eur
+fix_pays_off                      # how likely is the fix to pay for itself within a year?
 
 # Output (seed 1, 5000 samples):
-#   yearly_cost = ≈ 38.1k   90% [15.7k … 91.9k]   98% [10k … 140k]   ▄▇█▇▆▄▄▃▂▂▂▂▁▁▁▁
-#   yearly_saving = ≈ 28.1k   90% [11.2k … 69.7k]   98% [8000 … 102k]   ▅██▇▆▅▄▃▂▂▂▁▁▁▁▁
-#   fix_cost = ≈ 18k   90% [8100 … 38.6k]   98% [6000 … 52k]   ▄▆██▇▆▅▄▃▃▂▂▂▁▁▁
-#   P(fix_cost < yearly_saving) = 0.75
+#   yearly_cost_eur = ≈ 38.1k   90% [15.7k … 91.9k]   98% [10k … 140k]   ▄▇█▇▆▄▄▃▂▂▂▂▁▁▁▁
+#   yearly_saving_eur = ≈ 28.1k   90% [11.2k … 69.7k]   98% [8000 … 102k]   ▅██▇▆▅▄▃▂▂▂▁▁▁▁▁
+#   fix_cost_eur = ≈ 18k   90% [8100 … 38.6k]   98% [6000 … 52k]   ▄▆██▇▆▅▄▃▃▂▂▂▁▁▁
+#   fix_pays_off = 0.75

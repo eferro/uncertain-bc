@@ -7,7 +7,7 @@
 # Change an assumption, for example a product that only serves one country:
 #   ubc --set 'serviceable = 5% to 10%' --scenario product/tam-sam-som
 # See which assumption matters most:
-#   ubc --sens som --scenario product/tam-sam-som
+#   ubc --sens som_eur --scenario product/tam-sam-som
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros a year.
 # Fermi estimation: break the number into factors you can guess within a
@@ -24,18 +24,18 @@ serviceable = 20% to 40%          # share we can serve (languages, integrations,
 obtainable = 1% to 5%             # share of that we could win in three years against competitors; typical experience
 
 # Calculation
-tam = companies * price           # total addressable market: everyone buys
-sam = tam * serviceable           # serviceable available market
-som = sam * obtainable            # serviceable obtainable market
+tam_eur = companies * price       # total addressable market: everyone buys
+sam_eur = tam_eur * serviceable   # serviceable available market
+som_eur = sam_eur * obtainable    # serviceable obtainable market
 
 # Result
-tam
-sam
-som
-P(som > 10M)                      # how likely is the SOM to exceed 10M euros a year?
+tam_eur
+sam_eur
+som_eur
+P(som_eur > 10M)                  # how likely is the SOM to exceed 10M euros a year?
 
 # Output (seed 1, 5000 samples):
-#   tam = ≈ 1.38B   90% [762M … 2.49B]   98% [590M … 3.2B]   ▃▅▇██▇▆▄▄▃▂▂▂▁▁▁
-#   sam = ≈ 389M   90% [198M … 779M]   98% [140M … 1.03B]   ▃▆██▇▆▅▄▄▃▂▂▂▁▁▁
-#   som = ≈ 8.75M   90% [2.99M … 25.9M]   98% [1.8M … 40M]   ▅█▇▆▄▄▃▂▂▂▂▁▁▁▁▁
-#   P(som > 10M) = 0.42
+#   tam_eur = ≈ 1.38B   90% [762M … 2.49B]   98% [590M … 3.2B]   ▃▅▇██▇▆▄▄▃▂▂▂▁▁▁
+#   sam_eur = ≈ 389M   90% [198M … 779M]   98% [140M … 1.03B]   ▃▆██▇▆▅▄▄▃▂▂▂▁▁▁
+#   som_eur = ≈ 8.75M   90% [2.99M … 25.9M]   98% [1.8M … 40M]   ▅█▇▆▄▄▃▂▂▂▂▁▁▁▁▁
+#   P(som_eur > 10M) = 0.42

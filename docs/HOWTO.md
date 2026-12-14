@@ -206,8 +206,8 @@ Ten or more weeks of history give a fair picture; keep only weeks that look like
 
 ```console
 $ ubc --scenario team/replace-a-person
-total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
-P(total > 50k) = 0.75
+total_eur = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
+P(total_eur > 50k) = 0.75
 ```
 
 To see the assumptions you can change, add `--echo`, which also prints every assignment with its name:
@@ -243,17 +243,17 @@ ramp_up_gap = ≈ 0.425   90% [0.302 … 0.599]   98% [0.25 … 0.68]   ▂▃�
 interviewing = ≈ 3100   90% [1500 … 6390]   98% [1100 … 8600]   ▃▆██▇▆▅▄▃▂▂▂▂▁▁▁
 vacancy = ≈ 30.1k   90% [15.3k … 57.3k]   98% [11k … 75k]   ▃▅▇█▇▇▅▄▄▃▂▂▂▁▁▁
 ramp_up = ≈ 17.3k   90% [8770 … 33.8k]   98% [6900 … 45k]   ▄▆███▆▅▄▃▃▂▂▂▁▁▁
-total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
-total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
-P(total > 50k) = 0.75
+total_eur = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
+total_eur = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
+P(total_eur > 50k) = 0.75
 ```
 
 The first eighteen are the conversion constants of the shared formulas (`hours_per_day`, `weeks_per_year`, `GB`…), which every scenario can use; then come the scenario's eight assumptions and its calculations. Replace the ones you know better with `--set`, as in [Use my own numbers](#use-my-own-numbers); a faster hiring process, for example:
 
 ```console
 $ ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person
-total = ≈ 47.2k   90% [29.4k … 76.8k]   98% [24k … 95k]   ▃▅▇██▇▇▆▄▄▃▂▂▂▂▁
-P(total > 50k) = 0.43
+total_eur = ≈ 47.2k   90% [29.4k … 76.8k]   98% [24k … 95k]   ▃▅▇██▇▇▆▄▄▃▂▂▂▂▁
+P(total_eur > 50k) = 0.43
 ```
 
 `--sens`, `--data`, `--assert` and `--samples-out` work with `--scenario` as they do with a file. When the change is bigger than a value, such as a new cost or another question, copy the scenario and edit it: `ubc --scenario-source engineering/debt-cost > mine.ubc` writes its source with all its comments and the shared formulas it uses, and `ubc mine.ubc` runs your copy.

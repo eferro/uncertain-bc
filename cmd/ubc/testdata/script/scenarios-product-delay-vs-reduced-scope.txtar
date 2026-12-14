@@ -1,5 +1,5 @@
 exec ubc --set 'reduced_share = 30% to 50%' --scenario product/delay-vs-reduced-scope
-stdout '^P\(reduced < delay\) = 0\.46\n\z'
-exec ubc --sens reduced --scenario product/delay-vs-reduced-scope
-stdout '^sensitivity of reduced \(rank correlation\):\n'
+stdout '^P\(reduced_eur < delay_eur\) = 0\.46\n\z'
+exec ubc --sens reduced_eur --scenario product/delay-vs-reduced-scope
+stdout '^sensitivity of reduced_eur \(rank correlation\):\n'
 stdout '^  reduced_share +-0\.\d\d '

@@ -7,7 +7,7 @@
 # Change an assumption, for example a reduced scope that delivers less:
 #   ubc --set 'reduced_share = 30% to 50%' --scenario product/delay-vs-reduced-scope
 # See which assumption matters most:
-#   ubc --sens reduced --scenario product/delay-vs-reduced-scope
+#   ubc --sens reduced_eur --scenario product/delay-vs-reduced-scope
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. Both
 # options are measured by the value lost against shipping everything today.
@@ -23,15 +23,15 @@ rest_weeks = 6 to 16              # weeks after the reduced launch until the res
 two_releases = 5k to 20k          # cost of shipping in two steps (release work, rework, support); typical experience
 
 # Calculation
-delay = delay_cost(weekly_value, delay_weeks)                                         # nothing ships until it is complete
-reduced = delay_cost(weekly_value * (1 - reduced_share), rest_weeks) + two_releases   # only the missing share is lost, for longer
+delay_eur = delay_cost(weekly_value, delay_weeks)                                        # nothing ships until it is complete
+reduced_eur = delay_cost(weekly_value * (1 - reduced_share), rest_weeks) + two_releases  # only the missing share is lost, for longer
 
 # Result
-delay
-reduced
-P(reduced < delay)                # how likely is the reduced scope to lose less value?
+delay_eur
+reduced_eur
+P(reduced_eur < delay_eur)        # how likely is the reduced scope to lose less value?
 
 # Output (seed 1, 5000 samples):
-#   delay = ≈ 109k   90% [53.8k … 221k]   98% [40k … 300k]   ▃▆▇█▇▆▅▄▃▃▂▂▂▁▁▁
-#   reduced = ≈ 71k   90% [33k … 147k]   98% [23k … 210k]   ▃▆▇█▇▆▅▄▃▂▂▂▁▁▁▁
-#   P(reduced < delay) = 0.83
+#   delay_eur = ≈ 109k   90% [53.8k … 221k]   98% [40k … 300k]   ▃▆▇█▇▆▅▄▃▃▂▂▂▁▁▁
+#   reduced_eur = ≈ 71k   90% [33k … 147k]   98% [23k … 210k]   ▃▆▇█▇▆▅▄▃▂▂▂▁▁▁▁
+#   P(reduced_eur < delay_eur) = 0.83

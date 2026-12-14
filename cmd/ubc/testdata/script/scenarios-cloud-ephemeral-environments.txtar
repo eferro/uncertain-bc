@@ -1,5 +1,5 @@
 exec ubc --set 'hours_alive = 2 to 8' --scenario cloud/ephemeral-environments
-stdout '^P\(monthly_cost > 10k\) = <0\.01\n\z'
-exec ubc --sens monthly_cost --scenario cloud/ephemeral-environments
-stdout '^sensitivity of monthly_cost \(rank correlation\):\n'
+stdout '^P\(monthly_cost_usd > 10k\) = <0\.01\n\z'
+exec ubc --sens monthly_cost_usd --scenario cloud/ephemeral-environments
+stdout '^sensitivity of monthly_cost_usd \(rank correlation\):\n'
 stdout '^  hours_alive +\+0\.\d\d '

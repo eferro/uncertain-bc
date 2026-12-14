@@ -6,7 +6,7 @@
 # Change an assumption, for example a faster hiring process:
 #   ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person
 # See which assumption matters most:
-#   ubc --sens total --scenario team/replace-a-person
+#   ubc --sens total_eur --scenario team/replace-a-person
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros.
 #
@@ -29,12 +29,12 @@ ramp_up_gap = 0.3 to 0.6          # average share of a month's value missing whi
 interviewing = candidates * hours_per_candidate * interviewer_cost   # team time spent interviewing
 vacancy = vacancy_months * value_per_month                           # value lost while the seat is empty
 ramp_up = ramp_up_months * ramp_up_gap * value_per_month             # value lost while the new hire learns
-total = interviewing + hiring_fees + vacancy + ramp_up
+total_eur = interviewing + hiring_fees + vacancy + ramp_up
 
 # Result
-total
-P(total > 50k)                    # how likely is it to cost more than 50k euros?
+total_eur
+P(total_eur > 50k)                # how likely is it to cost more than 50k euros?
 
 # Output (seed 1, 5000 samples):
-#   total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
-#   P(total > 50k) = 0.75
+#   total_eur = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
+#   P(total_eur > 50k) = 0.75

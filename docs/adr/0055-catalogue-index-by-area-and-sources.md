@@ -1,6 +1,6 @@
 # ADR 0055: Catalogue index by area, a currency note and sources for every assumption
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR 0075](0075-amounts-named-with-their-currency.md)
 - Effective date: 2026-11-22
 - Deciders: eduardo.ferro
 - Amends: [ADR 0042](0042-scenario-catalogue.md)

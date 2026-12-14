@@ -26,14 +26,14 @@ value_per_month = 6k to 15k       # value one engineer delivers a month; at leas
 new_hire_loss = ramp_up_months * ramp_up_gap    # person-months the new hire does not deliver yet
 team_drag = ramp_up_months * team_help          # person-months the team spends on the new hire instead of its work
 lost_months = new_hire_loss + team_drag         # all the work onboarding takes
-cost = lost_months * value_per_month            # what that work is worth
+cost_eur = lost_months * value_per_month        # what that work is worth
 
 # Result
 lost_months
-cost
+cost_eur
 P(lost_months > 3)                # how likely is onboarding to cost more than three months of a full engineer?
 
 # Output (seed 1, 5000 samples):
 #   lost_months = ≈ 3.7   90% [1.98 … 6.97]   98% [1.4 … 9.2]   ▃▆███▇▆▄▄▃▂▂▂▁▁▁
-#   cost = ≈ 35k   90% [15.7k … 76.9k]   98% [11k … 103k]   ▄▆██▇▅▄▄▃▂▂▂▂▁▁▁
+#   cost_eur = ≈ 35k   90% [15.7k … 76.9k]   98% [11k … 103k]   ▄▆██▇▅▄▄▃▂▂▂▂▁▁▁
 #   P(lost_months > 3) = 0.70

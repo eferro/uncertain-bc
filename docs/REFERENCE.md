@@ -321,8 +321,8 @@ sensitivity of saving (rank correlation):
 
 ```console
 $ ubc --scenario team/replace-a-person
-total = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
-P(total > 50k) = 0.75
+total_eur = ≈ 61.1k   90% [37.8k … 100k]   98% [30k … 122k]   ▃▅▆██▇▇▆▅▄▃▂▂▂▁▁
+P(total_eur > 50k) = 0.75
 ```
 
 `ubc --scenario-source engineering/debt-cost > mine.ubc` prints a scenario to copy and edit, with the shared formulas and constants it uses copied in after its header, so `ubc mine.ubc` runs it on its own. `ubc --scenario formulas my-model.ubc` loads only the shared formulas before your own model.

@@ -85,8 +85,8 @@ Run a ready-made model from the built-in catalogue (`ubc --scenarios` lists them
 
 ```console
 $ ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person
-total = ≈ 47.2k   90% [29.4k … 76.8k]   98% [24k … 95k]   ▃▅▇██▇▇▆▄▄▃▂▂▂▂▁
-P(total > 50k) = 0.43
+total_eur = ≈ 47.2k   90% [29.4k … 76.8k]   98% [24k … 95k]   ▃▅▇██▇▇▆▄▄▃▂▂▂▂▁
+P(total_eur > 50k) = 0.43
 ```
 
 Run `ubc` with no arguments for an interactive session with line editing and history; `:help` lists its commands.

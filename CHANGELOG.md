@@ -6,6 +6,7 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ### Changed
 
+- Every amount a built-in scenario prints names its currency: `total_eur`, `monthly_cost_usd`, `P(total_eur > 50k)`, so a pasted result says whether it is euros or dollars. Seven scenarios whose final question was too long to print as a label now name it (`fix_pays_off = 0.75` instead of `L38: 0.75`). The numbers are unchanged; scripts that read a scenario's result by name need the new names ([ADR 0075](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0075-amounts-named-with-their-currency.md)).
 - The Claude Code skill needs ubc 1.3.0 or later: it writes sizes in `--set` with the shared constants (`--set 'photo_bytes = (0.5 to 3) * MB'`) and reads `--sens` as a ranking of inputs, without skipping derived names by hand.
 
 ## [1.3.0] - 2026-12-13

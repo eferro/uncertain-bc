@@ -82,3 +82,4 @@ Template: Status, Effective date, Deciders, then Context, Decision, Consequences
 | [0072](0072-system-design-scenarios-and-data-size-constants.md) | System-design scenarios, with data sizes and per-second rates as shared constants (extends 0065) | Accepted | 2026-12-13 |
 | [0073](0073-set-sees-the-shared-formulas.md) | `--set` sees the shared formulas (amends 0028, 0072) | Accepted | 2026-12-13 |
 | [0074](0074-sensitivity-ranks-only-the-inputs.md) | Sensitivity ranks only the inputs the expression depends on (amends 0033, 0072) | Accepted | 2026-12-13 |
+| [0075](0075-amounts-named-with-their-currency.md) | Scenario amounts named with their currency (amends 0055) | Accepted | 2026-12-14 |

@@ -1,5 +1,5 @@
 exec ubc --set 'day_rate = 300 to 500' --scenario team/in-house-vs-contractors
-stdout '^L40: 0\.17\n\z'
-exec ubc --sens in_house --scenario team/in-house-vs-contractors
-stdout '^sensitivity of in_house \(rank correlation\):\n'
+stdout '^in_house_cheapest = 0\.17\n\z'
+exec ubc --sens in_house_eur --scenario team/in-house-vs-contractors
+stdout '^sensitivity of in_house_eur \(rank correlation\):\n'
 stdout '^  salary +\+0\.\d\d '

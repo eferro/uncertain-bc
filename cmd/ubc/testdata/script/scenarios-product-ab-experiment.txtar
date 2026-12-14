@@ -1,5 +1,5 @@
 exec ubc --set 'monthly_revenue = 50k to 100k' --scenario product/ab-experiment
-stdout '^P\(net > 0\) = <0\.01\n\z'
-exec ubc --sens net --scenario product/ab-experiment
-stdout '^sensitivity of net \(rank correlation\):\n'
+stdout '^P\(net_eur > 0\) = <0\.01\n\z'
+exec ubc --sens net_eur --scenario product/ab-experiment
+stdout '^sensitivity of net_eur \(rank correlation\):\n'
 stdout '^  cost +-0\.\d\d '

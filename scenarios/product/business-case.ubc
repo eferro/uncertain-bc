@@ -7,7 +7,7 @@
 # Change an assumption, for example a feature that converts better:
 #   ubc --set 'conversion = 5% to 15%' --scenario product/business-case
 # See which assumption matters most:
-#   ubc --sens net --scenario product/business-case
+#   ubc --sens net_eur --scenario product/business-case
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. Each
 # factor is a funnel step: being honest about each one beats one big guess.
@@ -27,15 +27,15 @@ run = 10k to 30k                  # hosting, support and maintenance a year; typ
 years = 2                         # horizon of the business case; a common planning choice
 
 # Calculation
-yearly_revenue = reach * adoption * conversion * arpu    # the funnel, step by step
-net = (yearly_revenue - run) * years - build             # what is left after building and running it
+yearly_revenue_eur = reach * adoption * conversion * arpu  # the funnel, step by step
+net_eur = (yearly_revenue_eur - run) * years - build       # what is left after building and running it
 
 # Result
-yearly_revenue
-net
-P(net > 0)                        # how likely is the feature to make money in two years?
+yearly_revenue_eur
+net_eur
+P(net_eur > 0)                    # how likely is the feature to make money in two years?
 
 # Output (seed 1, 5000 samples):
-#   yearly_revenue = ≈ 80.7k   90% [26.3k … 245k]   98% [16k … 390k]   ▆█▇▆▄▃▂▂▂▂▂▁▁▁▁▁
-#   net = ≈ 45.5k   90% [-72.7k … 370k]   98% [-110k … 640k]   ▄██▆▅▄▃▂▂▂▂▁▁▁▁▁
-#   P(net > 0) = 0.68
+#   yearly_revenue_eur = ≈ 80.7k   90% [26.3k … 245k]   98% [16k … 390k]   ▆█▇▆▄▃▂▂▂▂▂▁▁▁▁▁
+#   net_eur = ≈ 45.5k   90% [-72.7k … 370k]   98% [-110k … 640k]   ▄██▆▅▄▃▂▂▂▂▁▁▁▁▁
+#   P(net_eur > 0) = 0.68

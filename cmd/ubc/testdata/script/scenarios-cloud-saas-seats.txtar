@@ -1,5 +1,5 @@
 exec ubc --set 'growth = 0.2% to 1%' --scenario cloud/saas-seats
-stdout '^P\(bill_later > 20k\) = <0\.01\n\z'
-exec ubc --sens bill_later --scenario cloud/saas-seats
-stdout '^sensitivity of bill_later \(rank correlation\):\n'
+stdout '^P\(bill_later_usd > 20k\) = <0\.01\n\z'
+exec ubc --sens bill_later_usd --scenario cloud/saas-seats
+stdout '^sensitivity of bill_later_usd \(rank correlation\):\n'
 stdout '^  growth +\+0\.\d\d '

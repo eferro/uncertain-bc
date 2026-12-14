@@ -8,15 +8,15 @@ stdout '^cloud/cost-per-customer +What does the infrastructure for one customer 
 ! stderr .
 
 exec ubc --scenario team/replace-a-person
-stdout '^P\(total > 50k\) = '
+stdout '^P\(total_eur > 50k\) = '
 ! stderr .
 
-exec ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person -e 'P(total > 40k)'
-stdout '^P\(total > 50k\) = 0\.43\n'
+exec ubc --set 'vacancy_months = 1 to 3' --scenario team/replace-a-person -e 'P(total_eur > 40k)'
+stdout '^P\(total_eur > 50k\) = 0\.43\n'
 stdout '^0\.71\n\z'
 
 exec ubc --scenario team/meeting-cost
-stdout '^yearly_cost = '
+stdout '^yearly_cost_eur = '
 ! stderr .
 
 exec ubc --scenario formulas $WORK/model.ubc
@@ -32,7 +32,7 @@ stdout '^loaded_cost\(salary, overhead\) = salary \* overhead\n'
 ! stdout '^npv\('
 cp stdout mine.ubc
 exec ubc mine.ubc
-stdout '^P\(fix_cost < yearly_saving\) = 0\.\d\d\n\z'
+stdout '^fix_pays_off = 0\.\d\d\n\z'
 ! stderr .
 
 ! exec ubc --scenario team/nobody

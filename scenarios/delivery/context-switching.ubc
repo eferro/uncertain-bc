@@ -25,14 +25,14 @@ overhead = 1.25 to 1.4            # taxes, benefits and equipment on top of sala
 lost_hours = interruptions * minutes_lost / minutes_per_hour  # hours a person loses a day
 lost_share = lost_hours / hours_per_day                       # share of the working day
 team_hours_week = lost_hours * people * days_per_week         # hours the whole team loses a week
-yearly_cost = people * loaded_cost(salary, overhead) * lost_share   # what those hours cost a year
+yearly_cost_eur = people * loaded_cost(salary, overhead) * lost_share # what those hours cost a year
 
 # Result
 team_hours_week
-yearly_cost
+yearly_cost_eur
 P(lost_share > 0.25)              # how likely do interruptions eat more than a quarter of the day?
 
 # Output (seed 1, 5000 samples):
 #   team_hours_week = ≈ 43.3   90% [20.5 … 90.1]   98% [15 … 130]   ▄▆██▇▆▅▄▃▃▂▂▂▁▁▁
-#   yearly_cost = ≈ 90.5k   90% [40.7k … 196k]   98% [29k … 270k]   ▄▇██▇▆▅▃▃▂▂▂▁▁▁▁
+#   yearly_cost_eur = ≈ 90.5k   90% [40.7k … 196k]   98% [29k … 270k]   ▄▇██▇▆▅▃▃▂▂▂▁▁▁▁
 #   P(lost_share > 0.25) = 0.23

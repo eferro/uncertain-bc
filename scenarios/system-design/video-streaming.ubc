@@ -8,7 +8,7 @@
 # as the book assumes:
 #   ubc --set 'watched_bytes = (200 to 450) * MB' --scenario system-design/video-streaming
 # See which assumption matters most:
-#   ubc --sens cdn_per_day --scenario system-design/video-streaming
+#   ubc --sens cdn_per_day_usd --scenario system-design/video-streaming
 #
 # Every "a to b" is a 90% confidence interval. Sizes are in bytes, divided
 # by GB or TB to read them; amounts are in dollars. This is the estimate of
@@ -35,17 +35,17 @@ cdn_price = 0.01 to 0.03          # dollars per GB the CDN serves; the book take
 # Calculation
 storage_tb_per_day = dau * upload_share * video_bytes / TB                  # new video stored a day
 streamed = dau * views_per_user * watched_bytes                             # bytes the CDN serves a day
-cdn_per_day = streamed / GB * cdn_price                                     # the CDN bill a day, in dollars
+cdn_per_day_usd = streamed / GB * cdn_price                                 # the CDN bill a day, in dollars
 egress_gbps = gbps(streamed)                                                # average bandwidth out of the CDN
 
 # Result
 storage_tb_per_day
-cdn_per_day
+cdn_per_day_usd
 egress_gbps
-P(cdn_per_day > 150k)             # how likely is the CDN to cost more than 150k dollars a day?
+P(cdn_per_day_usd > 150k)         # how likely is the CDN to cost more than 150k dollars a day?
 
 # Output (seed 1, 5000 samples):
 #   storage_tb_per_day = ≈ 116   90% [33.9 … 398]   98% [20 … 650]   ▆█▇▅▄▃▂▂▂▂▁▁▁▁▁▁
-#   cdn_per_day = ≈ 63.8k   90% [16.1k … 233k]   98% [9400 … 390k]   ██▆▄▃▃▂▂▂▁▁▁▁▁▁▁
+#   cdn_per_day_usd = ≈ 63.8k   90% [16.1k … 233k]   98% [9400 … 390k]   ██▆▄▃▃▂▂▂▁▁▁▁▁▁▁
 #   egress_gbps = ≈ 339   90% [99.5 … 1100]   98% [58 … 1800]   ▇█▇▅▄▃▃▂▂▂▂▁▁▁▁▁
-#   P(cdn_per_day > 150k) = 0.15
+#   P(cdn_per_day_usd > 150k) = 0.15

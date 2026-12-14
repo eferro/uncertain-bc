@@ -7,7 +7,7 @@
 # Change an assumption, for example a flow with less revenue behind it:
 #   ubc --set 'monthly_revenue = 50k to 100k' --scenario product/ab-experiment
 # See which assumption matters most:
-#   ubc --sens net --scenario product/ab-experiment
+#   ubc --sens net_eur --scenario product/ab-experiment
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. Large
 # experimentation programs report that only a minority of experiments win, so
@@ -25,15 +25,15 @@ months = 12                       # how long the gain lasts before the next rede
 cost = 10k to 30k                 # design, engineering, analysis and weeks of traffic; typical experience
 
 # Calculation
-gain = monthly_revenue * uplift * months * win_chance   # expected extra revenue
-net = gain - cost                                       # what is left once the experiment is paid
+gain_eur = monthly_revenue * uplift * months * win_chance  # expected extra revenue
+net_eur = gain_eur - cost                                  # what is left once the experiment is paid
 
 # Result
-gain
-net
-P(net > 0)                        # how likely is the experiment to pay back what it costs?
+gain_eur
+net_eur
+P(net_eur > 0)                    # how likely is the experiment to pay back what it costs?
 
 # Output (seed 1, 5000 samples):
-#   gain = ≈ 14.3k   90% [6410 … 31.8k]   98% [4400 … 45k]   ▃▆█▇▆▅▄▃▃▂▂▂▁▁▁▁
-#   net = ≈ -2870   90% [-17.4k … 15.8k]   98% [-26k … 28k]   ▂▂▃▄▆▇█▇▆▄▃▂▂▂▁▁
-#   P(net > 0) = 0.37
+#   gain_eur = ≈ 14.3k   90% [6410 … 31.8k]   98% [4400 … 45k]   ▃▆█▇▆▅▄▃▃▂▂▂▁▁▁▁
+#   net_eur = ≈ -2870   90% [-17.4k … 15.8k]   98% [-26k … 28k]   ▂▂▃▄▆▇█▇▆▄▃▂▂▂▁▁
+#   P(net_eur > 0) = 0.37

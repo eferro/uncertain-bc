@@ -7,7 +7,7 @@
 # Change an assumption, for example twice as many customers on the same platform:
 #   ubc --set 'customers = 1k to 3k' --scenario cloud/cost-per-customer
 # See which assumption matters most:
-#   ubc --sens cost_per_customer --scenario cloud/cost-per-customer
+#   ubc --sens cost_per_customer_usd --scenario cloud/cost-per-customer
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in dollars a
 # month. SaaS companies usually aim for a gross margin of 75-80%, and
@@ -24,15 +24,15 @@ per_customer = 15 to 60           # what each customer adds (storage, emails, AP
 price = 300                       # what a customer pays a month; your own price list
 
 # Calculation
-cost_per_customer = platform / customers + per_customer        # a share of the platform plus what the customer adds
-infra_share = cost_per_customer / price                        # the share of the price that goes to infrastructure
+cost_per_customer_usd = platform / customers + per_customer    # a share of the platform plus what the customer adds
+infra_share = cost_per_customer_usd / price                    # the share of the price that goes to infrastructure
 
 # Result
-cost_per_customer
+cost_per_customer_usd
 infra_share
 P(infra_share > 30%)              # how likely is infrastructure to take more than 30% of the price?
 
 # Output (seed 1, 5000 samples):
-#   cost_per_customer = ≈ 69.7   90% [41.7 … 114]   98% [33 … 150]   ▃▄▆█▇▇▇▅▄▄▃▂▂▁▁▁
+#   cost_per_customer_usd = ≈ 69.7   90% [41.7 … 114]   98% [33 … 150]   ▃▄▆█▇▇▇▅▄▄▃▂▂▁▁▁
 #   infra_share = ≈ 0.232   90% [0.139 … 0.382]   98% [0.11 … 0.49]   ▃▄▆█▇▇▇▅▄▄▃▂▂▁▁▁
 #   P(infra_share > 30%) = 0.21

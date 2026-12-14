@@ -1,5 +1,5 @@
 exec ubc --set 'delay_weeks = 2 to 4' --scenario product/cost-of-delay
-stdout '^P\(cost > 100k\) = 0\.02\n\z'
-exec ubc --sens cost --scenario product/cost-of-delay
-stdout '^sensitivity of cost \(rank correlation\):\n'
+stdout '^P\(cost_eur > 100k\) = 0\.02\n\z'
+exec ubc --sens cost_eur --scenario product/cost-of-delay
+stdout '^sensitivity of cost_eur \(rank correlation\):\n'
 stdout '^  delay_weeks +\+0\.\d\d '

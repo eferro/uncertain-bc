@@ -7,7 +7,7 @@
 # Change an assumption, for example a usage that may shrink after a migration:
 #   ubc --set 'usage = 20k to 60k' --scenario cloud/reserved-capacity
 # See which assumption matters most:
-#   ubc --sens savings --scenario cloud/reserved-capacity
+#   ubc --sens savings_usd --scenario cloud/reserved-capacity
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in dollars a
 # month, at on-demand prices. The commitment is paid whether it is used or
@@ -24,14 +24,14 @@ discount = 20% to 35%             # discount for committing for a year; check yo
 # Calculation
 on_demand = usage                                                     # paying on demand for everything
 committed = commitment * (1 - discount) + max(usage - commitment, 0)  # the commitment, plus any usage above it
-savings = (on_demand - committed) * months_per_year                   # a year of savings; negative when the commitment is wasted
+savings_usd = (on_demand - committed) * months_per_year               # a year of savings; negative when the commitment is wasted
 
 # Result
-savings
+savings_usd
 P(usage < commitment)             # how likely are we to pay for capacity we do not use?
-P(savings > 0)                    # how likely is the commitment to come out cheaper?
+P(savings_usd > 0)                # how likely is the commitment to come out cheaper?
 
 # Output (seed 1, 5000 samples):
-#   savings = ≈ 129k   90% [-83.3k … 197k]   98% [-160k … 230k]   ▁▁▂▂▂▂▃▃▃▃▃▅█▇▄▂
+#   savings_usd = ≈ 129k   90% [-83.3k … 197k]   98% [-160k … 230k]   ▁▁▂▂▂▂▃▃▃▃▃▅█▇▄▂
 #   P(usage < commitment) = 0.53
-#   P(savings > 0) = 0.83
+#   P(savings_usd > 0) = 0.83

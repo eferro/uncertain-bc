@@ -7,7 +7,7 @@
 # Change an assumption, for example production bugs that reach few users:
 #   ubc --set 'customer_impact = 200 to 2k' --scenario reliability/bug-cost
 # See which assumption matters most:
-#   ubc --sens production_cost --scenario reliability/bug-cost
+#   ubc --sens production_cost_eur --scenario reliability/bug-cost
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. The
 # often quoted 1:10:100 rule has weak evidence behind it, so the model uses
@@ -28,19 +28,20 @@ hourly_salary = 30 to 60          # gross salary per hour (yearly salary / ~1700
 overhead = 1.25 to 1.4            # taxes, benefits and equipment on top of the salary; rule of thumb: 25-40%
 
 # Calculation
-hour_cost = loaded_cost(hourly_salary, overhead)                  # what an hour of a person costs the company
-review_cost = review_hours * hour_cost                            # caught in code review
-qa_cost = qa_hours * hour_cost                                    # caught in QA
-production_cost = production_hours * hour_cost + customer_impact  # caught by users
+hour_cost = loaded_cost(hourly_salary, overhead)                      # what an hour of a person costs the company
+review_cost_eur = review_hours * hour_cost                            # caught in code review
+qa_cost_eur = qa_hours * hour_cost                                    # caught in QA
+production_cost_eur = production_hours * hour_cost + customer_impact  # caught by users
+production_over_10x_qa = production_cost_eur > 10 * qa_cost_eur       # 1 in the samples where production costs more than ten times QA
 
 # Result
-review_cost
-qa_cost
-production_cost
-P(production_cost > 10 * qa_cost) # how likely is a production bug to cost more than ten times one caught in QA?
+review_cost_eur
+qa_cost_eur
+production_cost_eur
+production_over_10x_qa            # how likely is a production bug to cost more than ten times one caught in QA?
 
 # Output (seed 1, 5000 samples):
-#   review_cost = ≈ 56.3   90% [25.7 … 119]   98% [17 … 170]   ▃▇██▇▆▅▄▃▂▂▂▁▁▁▁
-#   qa_cost = ≈ 306   90% [153 … 615]   98% [110 … 800]   ▃▆███▇▆▅▄▃▂▂▂▂▁▁
-#   production_cost = ≈ 5730   90% [2080 … 22.1k]   98% [1300 … 38k]   ▇█▅▄▃▂▂▁▁▁▁▁▁▁▁▁
-#   L40: 0.80
+#   review_cost_eur = ≈ 56.3   90% [25.7 … 119]   98% [17 … 170]   ▃▇██▇▆▅▄▃▂▂▂▁▁▁▁
+#   qa_cost_eur = ≈ 306   90% [153 … 615]   98% [110 … 800]   ▃▆███▇▆▅▄▃▂▂▂▂▁▁
+#   production_cost_eur = ≈ 5730   90% [2080 … 22.1k]   98% [1300 … 38k]   ▇█▅▄▃▂▂▁▁▁▁▁▁▁▁▁
+#   production_over_10x_qa = 0.80

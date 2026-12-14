@@ -1,5 +1,5 @@
 exec ubc --set 'services = 10 to 15' --scenario engineering/migration
-stdout '^P\(cost > budget\) = 0\.14\n\z'
-exec ubc --sens cost --scenario engineering/migration
-stdout '^sensitivity of cost \(rank correlation\):\n'
+stdout '^P\(cost_eur > budget\) = 0\.14\n\z'
+exec ubc --sens cost_eur --scenario engineering/migration
+stdout '^sensitivity of cost_eur \(rank correlation\):\n'
 stdout '^  weeks_per_service +\+0\.\d\d '

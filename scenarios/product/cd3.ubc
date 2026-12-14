@@ -27,18 +27,19 @@ cod_billing = 8k to 30k           # usage-based billing: big value, big job; typ
 weeks_billing = 8 to 20           # weeks to build the billing; your team's estimate
 
 # Calculation
-cd3_search = cd3(cod_search, weeks_search)        # value lost per week of work, search
-cd3_export = cd3(cod_export, weeks_export)        # the same for the export
-cd3_billing = cd3(cod_billing, weeks_billing)     # the same for billing
+cd3_search = cd3(cod_search, weeks_search)                # value lost per week of work, search
+cd3_export = cd3(cod_export, weeks_export)                # the same for the export
+cd3_billing = cd3(cod_billing, weeks_billing)             # the same for billing
+export_first = cd3_export > max(cd3_search, cd3_billing)  # 1 in the samples where the export has the highest CD3
 
 # Result
 cd3_search
 cd3_export
 cd3_billing
-P(cd3_export > max(cd3_search, cd3_billing))      # how likely is the export to be the right first pick?
+export_first                      # how likely is the export to be the right first pick?
 
 # Output (seed 1, 5000 samples):
 #   cd3_search = ≈ 1520   90% [807 … 2870]   98% [610 … 3900]   ▃▅▇██▆▅▄▃▃▂▂▁▁▁▁
 #   cd3_export = ≈ 2010   90% [929 … 4350]   98% [670 … 6200]   ▄▇██▇▅▄▃▃▂▂▂▁▁▁▁
 #   cd3_billing = ≈ 1200   90% [533 … 2680]   98% [390 … 3800]   ▄▆█▇▆▅▄▄▃▂▂▂▁▁▁▁
-#   L38: 0.58
+#   export_first = 0.58

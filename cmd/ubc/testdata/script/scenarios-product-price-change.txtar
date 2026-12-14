@@ -1,5 +1,5 @@
 exec ubc --set 'increase = 30%' --set 'lost = 10% to 30%' --scenario product/price-change
-stdout '^P\(gain > 0\) = 0\.81\n\z'
-exec ubc --sens gain --scenario product/price-change
-stdout '^sensitivity of gain \(rank correlation\):\n'
+stdout '^P\(gain_eur > 0\) = 0\.81\n\z'
+exec ubc --sens gain_eur --scenario product/price-change
+stdout '^sensitivity of gain_eur \(rank correlation\):\n'
 stdout '^  lost +-0\.\d\d '

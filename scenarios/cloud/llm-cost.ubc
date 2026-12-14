@@ -7,7 +7,7 @@
 # Change an assumption, for example a shorter prompt with less context:
 #   ubc --set 'input_tokens = 300 to 1k' --scenario cloud/llm-cost
 # See which assumption matters most:
-#   ubc --sens monthly_cost --scenario cloud/llm-cost
+#   ubc --sens monthly_cost_usd --scenario cloud/llm-cost
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in dollars, the
 # currency API providers bill in. Input tokens are everything sent to the
@@ -27,15 +27,15 @@ output_price = 5 to 15            # dollars per million output tokens, several t
 
 # Calculation
 requests = users * requests_per_user                                               # requests a month
-cost_per_request = (input_tokens * input_price + output_tokens * output_price) / 1M    # prices are per million tokens
-monthly_cost = requests * cost_per_request                                         # the monthly bill
+cost_per_request_usd = (input_tokens * input_price + output_tokens * output_price) / 1M # prices are per million tokens
+monthly_cost_usd = requests * cost_per_request_usd                                 # the monthly bill
 
 # Result
-cost_per_request
-monthly_cost
-P(monthly_cost > 3k)              # how likely is the bill to exceed 3k dollars a month?
+cost_per_request_usd
+monthly_cost_usd
+P(monthly_cost_usd > 3k)          # how likely is the bill to exceed 3k dollars a month?
 
 # Output (seed 1, 5000 samples):
-#   cost_per_request = ≈ 0.00746   90% [0.00386 … 0.0144]   98% [0.0028 … 0.02]   ▃▅▇█▇▇▅▄▃▃▂▂▁▁▁▁
-#   monthly_cost = ≈ 1470   90% [392 … 5360]   98% [230 … 8600]   ▇█▇▅▄▃▂▂▂▂▁▁▁▁▁▁
-#   P(monthly_cost > 3k) = 0.18
+#   cost_per_request_usd = ≈ 0.00746   90% [0.00386 … 0.0144]   98% [0.0028 … 0.02]   ▃▅▇█▇▇▅▄▃▃▂▂▁▁▁▁
+#   monthly_cost_usd = ≈ 1470   90% [392 … 5360]   98% [230 … 8600]   ▇█▇▅▄▃▂▂▂▂▁▁▁▁▁▁
+#   P(monthly_cost_usd > 3k) = 0.18

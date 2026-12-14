@@ -1,5 +1,5 @@
 exec ubc --set 'attendees = 4' --scenario team/meeting-cost
-stdout '^P\(yearly_cost > 30k\) = <0\.01\n\z'
-exec ubc --sens yearly_cost --scenario team/meeting-cost
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^P\(yearly_cost_eur > 30k\) = <0\.01\n\z'
+exec ubc --sens yearly_cost_eur --scenario team/meeting-cost
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  hourly_salary +\+0\.\d\d '

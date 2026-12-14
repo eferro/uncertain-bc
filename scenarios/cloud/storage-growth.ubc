@@ -7,7 +7,7 @@
 # Change an assumption, for example a retention policy that deletes old data:
 #   ubc --set 'growth = 1% to 3%' --scenario cloud/storage-growth
 # See which assumption matters most:
-#   ubc --sens bill_later --scenario cloud/storage-growth
+#   ubc --sens bill_later_usd --scenario cloud/storage-growth
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in dollars.
 # Growth compounds: 5% a month is not 120% in two years but 223%, so a
@@ -24,17 +24,17 @@ months = 24                       # horizon
 
 # Calculation
 data_later_tb = compound(data_tb, growth, months)                    # terabytes stored at the end of the horizon
-bill_later = data_later_tb * price_per_tb                            # the monthly bill then, in dollars
-total = (data_later_tb - data_tb) / growth * price_per_tb            # every month's bill added up (a geometric series)
+bill_later_usd = data_later_tb * price_per_tb                        # the monthly bill then, in dollars
+total_usd = (data_later_tb - data_tb) / growth * price_per_tb        # every month's bill added up (a geometric series)
 
 # Result
 data_later_tb                     # terabytes stored in two years
-bill_later                        # dollars a month by then
-total                             # dollars over the two years
-P(bill_later > 3k)                # how likely is storage to cost more than 3k dollars a month in two years?
+bill_later_usd                    # dollars a month by then
+total_usd                         # dollars over the two years
+P(bill_later_usd > 3k)            # how likely is storage to cost more than 3k dollars a month in two years?
 
 # Output (seed 1, 5000 samples):
 #   data_later_tb = ≈ 101   90% [52.5 … 223]   98% [41 … 350]   ▄▇█▇▅▄▃▂▂▂▁▁▁▁▁▁
-#   bill_later = ≈ 2260   90% [1170 … 5060]   98% [900 … 7700]   ▄██▇▅▄▃▂▂▂▁▁▁▁▁▁
-#   total = ≈ 31.8k   90% [18.3k … 58k]   98% [14k … 75k]   ▃▆▇██▇▆▄▃▃▂▂▂▁▁▁
-#   P(bill_later > 3k) = 0.27
+#   bill_later_usd = ≈ 2260   90% [1170 … 5060]   98% [900 … 7700]   ▄██▇▅▄▃▂▂▂▁▁▁▁▁▁
+#   total_usd = ≈ 31.8k   90% [18.3k … 58k]   98% [14k … 75k]   ▃▆▇██▇▆▄▃▃▂▂▂▁▁▁
+#   P(bill_later_usd > 3k) = 0.27

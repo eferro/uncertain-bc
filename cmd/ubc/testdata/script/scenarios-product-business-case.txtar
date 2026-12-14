@@ -1,5 +1,5 @@
 exec ubc --set 'conversion = 5% to 15%' --scenario product/business-case
-stdout '^P\(net > 0\) = 0\.87\n\z'
-exec ubc --sens net --scenario product/business-case
-stdout '^sensitivity of net \(rank correlation\):\n'
+stdout '^P\(net_eur > 0\) = 0\.87\n\z'
+exec ubc --sens net_eur --scenario product/business-case
+stdout '^sensitivity of net_eur \(rank correlation\):\n'
 stdout '^  conversion +\+0\.\d\d '

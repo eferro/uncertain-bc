@@ -7,7 +7,7 @@
 # Change an assumption, for example dropping debug logs and sampling the rest:
 #   ubc --set 'gb_per_service = 0.2 to 1' --scenario cloud/observability
 # See which assumption matters most:
-#   ubc --sens monthly_cost --scenario cloud/observability
+#   ubc --sens monthly_cost_usd --scenario cloud/observability
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in dollars.
 # Vendors charge once to ingest a gigabyte and again to keep it searchable
@@ -27,14 +27,14 @@ storage_price = 0.03 to 0.1       # dollars per gigabyte kept searchable a month
 daily_gb = services * gb_per_service                       # gigabytes ingested a day
 ingest = daily_gb * days_per_month * ingest_price          # ingesting a month of logs
 storage = daily_gb * retention_days * storage_price        # keeping the retention window searchable
-monthly_cost = ingest + storage                            # the monthly bill
+monthly_cost_usd = ingest + storage                        # the monthly bill
 
 # Result
 daily_gb
-monthly_cost
-P(monthly_cost > 1.5k)            # how likely is observability to cost more than 1.5k dollars a month?
+monthly_cost_usd
+P(monthly_cost_usd > 1.5k)        # how likely is observability to cost more than 1.5k dollars a month?
 
 # Output (seed 1, 5000 samples):
 #   daily_gb = ≈ 41.9   90% [15 … 118]   98% [9.4 … 190]   ▅██▆▄▄▃▂▂▂▁▁▁▁▁▁
-#   monthly_cost = ≈ 902   90% [252 … 3260]   98% [140 … 5700]   ▇█▆▄▃▃▂▂▂▁▁▁▁▁▁▁
-#   P(monthly_cost > 1.5k) = 0.27
+#   monthly_cost_usd = ≈ 902   90% [252 … 3260]   98% [140 … 5700]   ▇█▆▄▃▃▂▂▂▁▁▁▁▁▁▁
+#   P(monthly_cost_usd > 1.5k) = 0.27

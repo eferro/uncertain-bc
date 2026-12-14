@@ -7,7 +7,7 @@
 # Change an assumption, for example less slack before the fixed date:
 #   ubc --set 'slack_weeks = 3' --scenario product/urgency-profiles
 # See which assumption matters most:
-#   ubc --sens fixed_date --scenario product/urgency-profiles
+#   ubc --sens fixed_date_eur --scenario product/urgency-profiles
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros. The
 # profiles come from the Kanban classes of service: the shape of the cost over
@@ -27,21 +27,22 @@ intangible_weekly = 200 to 1k     # intangible: little lost today (tech debt, an
 intangible_growth = 10% to 30%    # ...but it grows every week as the problem gets closer; typical experience
 
 # Calculation
-standard = delay_cost(standard_weekly, delay_weeks)              # linear in the delay
-expedite = delay_cost(expedite_weekly, delay_weeks)              # linear too, and steep
-fixed_date = (delay_weeks > slack_weeks) * missed_date           # nothing until the date, everything after it
-intangible = intangible_weekly * ((1 + intangible_growth) ^ delay_weeks - 1) / intangible_growth   # sum of a weekly loss that grows every week
+standard_eur = delay_cost(standard_weekly, delay_weeks)          # linear in the delay
+expedite_eur = delay_cost(expedite_weekly, delay_weeks)          # linear too, and steep
+fixed_date_eur = (delay_weeks > slack_weeks) * missed_date       # nothing until the date, everything after it
+intangible_eur = intangible_weekly * ((1 + intangible_growth) ^ delay_weeks - 1) / intangible_growth # sum of a weekly loss that grows every week
+fixed_date_loses_more = fixed_date_eur > standard_eur            # 1 in the samples where the fixed-date work loses more
 
 # Result
-standard
-expedite
-fixed_date
-intangible
-P(fixed_date > standard)          # how likely is the fixed-date work to lose more than the standard one?
+standard_eur
+expedite_eur
+fixed_date_eur
+intangible_eur
+fixed_date_loses_more             # how likely is the fixed-date work to lose more than the standard one?
 
 # Output (seed 1, 5000 samples):
-#   standard = ≈ 19.6k   90% [8440 … 44.5k]   98% [5900 … 63k]   ▄▇██▇▆▄▃▃▂▂▁▂▁▁▁
-#   expedite = ≈ 138k   90% [58.4k … 332k]   98% [40k … 500k]   ▄▇█▆▅▄▄▃▂▂▂▁▁▁▁▁
-#   fixed_date = ≈ 0   90% [0 … 122k]   98% [0 … 200k]   █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
-#   intangible = ≈ 2360   90% [707 … 8890]   98% [420 … 19k]   ██▅▄▃▂▁▁▁▁▁▁▁▁▁▁
-#   P(fixed_date > standard) = 0.15
+#   standard_eur = ≈ 19.6k   90% [8440 … 44.5k]   98% [5900 … 63k]   ▄▇██▇▆▄▃▃▂▂▁▂▁▁▁
+#   expedite_eur = ≈ 138k   90% [58.4k … 332k]   98% [40k … 500k]   ▄▇█▆▅▄▄▃▂▂▂▁▁▁▁▁
+#   fixed_date_eur = ≈ 0   90% [0 … 122k]   98% [0 … 200k]   █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+#   intangible_eur = ≈ 2360   90% [707 … 8890]   98% [420 … 19k]   ██▅▄▃▂▁▁▁▁▁▁▁▁▁▁
+#   fixed_date_loses_more = 0.15

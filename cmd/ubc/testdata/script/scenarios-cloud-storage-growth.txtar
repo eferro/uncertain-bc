@@ -1,5 +1,5 @@
 exec ubc --set 'growth = 1% to 3%' --scenario cloud/storage-growth
-stdout '^P\(bill_later > 3k\) = <0\.01\n\z'
-exec ubc --sens bill_later --scenario cloud/storage-growth
-stdout '^sensitivity of bill_later \(rank correlation\):\n'
+stdout '^P\(bill_later_usd > 3k\) = <0\.01\n\z'
+exec ubc --sens bill_later_usd --scenario cloud/storage-growth
+stdout '^sensitivity of bill_later_usd \(rank correlation\):\n'
 stdout '^  growth +\+0\.\d\d '

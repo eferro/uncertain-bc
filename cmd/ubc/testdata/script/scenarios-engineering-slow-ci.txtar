@@ -1,5 +1,5 @@
 exec ubc --set 'minutes_waiting = 5 to 8' --scenario engineering/slow-ci
-stdout '^P\(yearly_cost > 100k\) = 0\.05\n\z'
-exec ubc --sens yearly_cost --scenario engineering/slow-ci
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^P\(yearly_cost_eur > 100k\) = 0\.05\n\z'
+exec ubc --sens yearly_cost_eur --scenario engineering/slow-ci
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  builds_per_day +\+0\.\d\d '

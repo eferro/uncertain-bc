@@ -24,18 +24,18 @@ churn = 1% to 4%                  # share of customers who cancel each month; re
 cac = 500 to 2k                   # sales and marketing spend divided by new customers; from your own books
 
 # Calculation
-lifetime_value = ltv(arpa, margin, churn)      # margin over the expected lifetime (1 / churn months)
+lifetime_value_eur = ltv(arpa, margin, churn)  # margin over the expected lifetime (1 / churn months)
 payback = cac_payback(cac, arpa, margin)       # months until a customer's margin pays back the CAC
-ratio = lifetime_value / cac                   # LTV:CAC; above 3 is healthy
+ratio = lifetime_value_eur / cac               # LTV:CAC; above 3 is healthy
 
 # Result
-lifetime_value
+lifetime_value_eur
 payback
 ratio
 P(payback <= 12)                  # how likely is the payback to stay within 12 months?
 
 # Output (seed 1, 5000 samples):
-#   lifetime_value = ≈ 4850   90% [2100 … 11k]   98% [1400 … 16k]   ▄▇██▇▅▄▃▃▂▂▁▂▁▁▁
+#   lifetime_value_eur = ≈ 4850   90% [2100 … 11k]   98% [1400 … 16k]   ▄▇██▇▅▄▃▃▂▂▁▂▁▁▁
 #   payback = ≈ 10.3   90% [4.5 … 23.6]   98% [3 … 34]   ▄▇██▇▅▄▃▃▂▂▂▁▁▁▁
 #   ratio = ≈ 4.81   90% [1.59 … 14.2]   98% [1 … 24]   ▅█▇▅▄▃▃▂▂▁▁▁▁▁▁▁
 #   P(payback <= 12) = 0.62

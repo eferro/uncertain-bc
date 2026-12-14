@@ -1,5 +1,5 @@
 exec ubc --set 'queued = 4 to 8' --scenario product/queue-cost
-stdout '^P\(yearly_cost > 1M\) = 0\.04\n\z'
-exec ubc --sens yearly_cost --scenario product/queue-cost
-stdout '^sensitivity of yearly_cost \(rank correlation\):\n'
+stdout '^P\(yearly_cost_eur > 1M\) = 0\.04\n\z'
+exec ubc --sens yearly_cost_eur --scenario product/queue-cost
+stdout '^sensitivity of yearly_cost_eur \(rank correlation\):\n'
 stdout '^  cod_per_item +\+0\.\d\d '

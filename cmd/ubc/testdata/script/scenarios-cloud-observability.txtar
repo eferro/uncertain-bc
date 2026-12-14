@@ -1,5 +1,5 @@
 exec ubc --set 'gb_per_service = 0.2 to 1' --scenario cloud/observability
-stdout '^P\(monthly_cost > 1\.5k\) = 0\.02\n\z'
-exec ubc --sens monthly_cost --scenario cloud/observability
-stdout '^sensitivity of monthly_cost \(rank correlation\):\n'
+stdout '^P\(monthly_cost_usd > 1\.5k\) = 0\.02\n\z'
+exec ubc --sens monthly_cost_usd --scenario cloud/observability
+stdout '^sensitivity of monthly_cost_usd \(rank correlation\):\n'
 stdout '^  gb_per_service +\+0\.\d\d '

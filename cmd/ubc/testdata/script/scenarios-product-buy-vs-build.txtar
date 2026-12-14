@@ -1,5 +1,5 @@
 exec ubc --set 'seats = 50 to 100' --scenario product/buy-vs-build
-stdout '^P\(build < buy\) = 0\.01\n\z'
-exec ubc --sens build --scenario product/buy-vs-build
-stdout '^sensitivity of build \(rank correlation\):\n'
+stdout '^P\(build_eur < buy_eur\) = 0\.01\n\z'
+exec ubc --sens build_eur --scenario product/buy-vs-build
+stdout '^sensitivity of build_eur \(rank correlation\):\n'
 stdout '^  build_cost +\+0\.\d\d '

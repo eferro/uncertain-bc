@@ -6,7 +6,7 @@
 # Change an assumption, for example a smaller team using the tool:
 #   ubc --set 'seats = 50 to 100' --scenario product/buy-vs-build
 # See which assumption matters most:
-#   ubc --sens build --scenario product/buy-vs-build
+#   ubc --sens build_eur --scenario product/buy-vs-build
 #
 # Every "a to b" is a 90% confidence interval. Amounts are in euros over the
 # three years. Only the money is compared: building also takes the team away
@@ -25,15 +25,15 @@ build_cost = 120k to 300k         # engineers × months × loaded cost (salary p
 maintenance = 15% to 30%          # yearly share of the build cost for fixes, upgrades, security; rule of thumb
 
 # Calculation
-buy = integration + seats * licence * months_per_year * years  # licences for every seat, every month
-build = build_cost * (1 + maintenance * years)                 # building it and keeping it alive
+buy_eur = integration + seats * licence * months_per_year * years  # licences for every seat, every month
+build_eur = build_cost * (1 + maintenance * years)                 # building it and keeping it alive
 
 # Result
-buy
-build
-P(build < buy)                    # how likely is building to be the cheaper option?
+buy_eur
+build_eur
+P(build_eur < buy_eur)            # how likely is building to be the cheaper option?
 
 # Output (seed 1, 5000 samples):
-#   buy = ≈ 260k   90% [155k … 442k]   98% [120k … 550k]   ▃▅▇███▇▅▄▃▃▂▂▂▁▁
-#   build = ≈ 312k   90% [192k … 509k]   98% [150k … 620k]   ▃▄▆▇██▆▆▅▃▃▂▂▂▁▁
-#   P(build < buy) = 0.33
+#   buy_eur = ≈ 260k   90% [155k … 442k]   98% [120k … 550k]   ▃▅▇███▇▅▄▃▃▂▂▂▁▁
+#   build_eur = ≈ 312k   90% [192k … 509k]   98% [150k … 620k]   ▃▄▆▇██▆▆▅▃▃▂▂▂▁▁
+#   P(build_eur < buy_eur) = 0.33

@@ -1,5 +1,5 @@
 exec ubc --set 'serviceable = 5% to 10%' --scenario product/tam-sam-som
-stdout '^P\(som > 10M\) = <0\.01\n\z'
-exec ubc --sens som --scenario product/tam-sam-som
-stdout '^sensitivity of som \(rank correlation\):\n'
+stdout '^P\(som_eur > 10M\) = <0\.01\n\z'
+exec ubc --sens som_eur --scenario product/tam-sam-som
+stdout '^sensitivity of som_eur \(rank correlation\):\n'
 stdout '^  obtainable +\+0\.\d\d '
