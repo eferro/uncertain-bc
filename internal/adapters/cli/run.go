@@ -51,6 +51,7 @@ type options struct {
 	json        bool
 	echo        bool
 	hist        bool
+	narrow      bool
 	quantiles   string
 	percentiles []float64
 	interval    string
@@ -105,6 +106,8 @@ Flags:
       --json          print one JSON object per result
       --echo          also print assignments, with their names
       --hist          draw a histogram under every uncertain result
+      --narrow        leave out the 98% interval and the sparkline, and halve the
+                      histograms, to fit about 40 columns
       --watch         evaluate the files again whenever they change
       --interval W    print a W% interval instead of the 90% one (default 90)
       --quantiles L   show these percentiles instead of the intervals (10,50,90)
@@ -201,6 +204,7 @@ var flagRules = []struct {
 }{
 	{func(o options) bool { return o.json && o.plain }, "--json and --plain cannot be combined"},
 	{func(o options) bool { return o.hist && (o.json || o.plain) }, "--hist cannot be combined with --json or --plain"},
+	{func(o options) bool { return o.narrow && (o.json || o.plain) }, "--narrow cannot be combined with --json or --plain"},
 	{func(o options) bool { return o.sens != "" && (o.json || o.plain) }, "--sens cannot be combined with --json or --plain"},
 	{func(o options) bool { return o.interval != "" && o.quantiles != "" }, "--interval and --quantiles cannot be combined"},
 	{func(o options) bool { return o.random && o.seedGiven }, "--seed and --random cannot be combined"},
@@ -334,6 +338,7 @@ func registerOutputFlags(fs *flag.FlagSet, opts *options) {
 	fs.BoolVar(&opts.json, "json", false, "print one JSON object per result")
 	fs.BoolVar(&opts.echo, "echo", false, "also print assignments, with their names")
 	fs.BoolVar(&opts.hist, "hist", false, "draw a histogram under every uncertain result")
+	fs.BoolVar(&opts.narrow, "narrow", false, "leave out the 98% interval and the sparkline, and halve histograms")
 	fs.StringVar(&opts.interval, "interval", "", "width of the printed interval, a percentage (default 90)")
 	fs.StringVar(&opts.quantiles, "quantiles", "", "comma-separated percentiles to show instead of the 90% and 98% intervals")
 }

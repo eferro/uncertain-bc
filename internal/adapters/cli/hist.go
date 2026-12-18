@@ -11,7 +11,9 @@ import (
 const (
 	histogramRows     = 20
 	histogramBarWidth = 50
-	minLabelWidth     = 7
+	// narrowBarWidth keeps a histogram within about 40 columns (ADR 0076).
+	narrowBarWidth = 25
+	minLabelWidth  = 7
 )
 
 // histogramChart draws one row per bin over [P1, P99] and says how many
@@ -23,13 +25,21 @@ func histogramChart(s domain.SampleSet, st style) string {
 	labels := rowLabels(lo, hi)
 	width := labelWidth(labels)
 	fullest := max(1, maxOf(counts))
+	barWidth := barWidthFor(st)
 	var chart strings.Builder
 	for i, count := range counts {
-		bar := strings.Repeat(st.bar, int(math.Round(float64(count)/float64(fullest)*histogramBarWidth)))
+		bar := strings.Repeat(st.bar, int(math.Round(float64(count)/float64(fullest)*barWidth)))
 		fmt.Fprintf(&chart, "%*s %s%s\n", width, labels[i], st.axis, bar)
 	}
 	fmt.Fprintf(&chart, "(P1 to P99 shown, %d samples outside)\n", len(s)-s.Dropped()-sum(counts))
 	return chart.String()
+}
+
+func barWidthFor(st style) float64 {
+	if st.narrow {
+		return narrowBarWidth
+	}
+	return histogramBarWidth
 }
 
 func rowLabels(lo, hi float64) []string {

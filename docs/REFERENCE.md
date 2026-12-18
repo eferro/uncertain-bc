@@ -263,6 +263,8 @@ Flags:
       --json          print one JSON object per result
       --echo          also print assignments, with their names
       --hist          draw a histogram under every uncertain result
+      --narrow        leave out the 98% interval and the sparkline, and halve the
+                      histograms, to fit about 40 columns
       --watch         evaluate the files again whenever they change
       --interval W    print a W% interval instead of the 90% one (default 90)
       --quantiles L   show these percentiles instead of the intervals (10,50,90)
@@ -342,7 +344,7 @@ $ ubc --seed 2 -e '(8 to 25) * 12'
 
 `--random` seeds from the clock, so every run differs.
 
-### Output: `--interval`, `--quantiles`, `--hist`, `--ascii`
+### Output: `--interval`, `--quantiles`, `--hist`, `--narrow`, `--ascii`
 
 `--interval W` prints a W % interval in place of the 90 % one; `--quantiles` prints the percentiles you list in place of both intervals:
 
@@ -379,6 +381,13 @@ $ ubc --hist -e '(8 to 25) * 12'
     356 ┤███
     371 ┤█
 (P1 to P99 shown, 100 samples outside)
+```
+
+`--narrow` fits the output in about 40 columns, for a phone or a narrow code block in a post: it leaves out the 98 % interval and the sparkline, and draws histograms half as wide. It applies to every summary, the REPL's included, and to failed assertions; it cannot be combined with `--json` or `--plain`:
+
+```console
+$ ubc --narrow -e '(8 to 25) * 12'
+≈ 170   90% [96 … 296]
 ```
 
 `--ascii` replaces `≈`, `…` and the block characters with `~`, `...` and ` .:-=+*#`, for terminals and files that do not show Unicode. `--plain`, `--json` and `--echo` are described under [Output](#output).

@@ -1,0 +1,33 @@
+exec ubc --narrow -e '(8 to 25) * 12'
+stdout '^≈ 170   90% \[96 … 296\]\n\z'
+! stderr .
+
+exec ubc --narrow --echo -e 'x = 1 to 10'
+stdout '^x = ≈ 3\.17   90% \[0\.999 … 9\.71\]\n\z'
+
+exec ubc --narrow --quantiles 10,90 -e '1 to 10'
+stdout '^≈ 3\.17   p10 1\.28   p90 7\.58\n\z'
+
+exec ubc --narrow --interval 80 -e '1 to 10'
+stdout '^≈ 3\.17   80% \[1\.28 … 7\.58\]\n\z'
+
+exec ubc --narrow --ascii -e '1 to 10'
+stdout '^~ 3\.17   90% \[0\.999 \.\.\. 9\.71\]\n\z'
+
+exec ubc --narrow -e '2 + 2' -e 'P(1 to 10 > 5)'
+stdout '^4\n0\.25\n\z'
+
+exec ubc --narrow --hist -e '30k to 100k'
+stdout '^≈ 54\.9k   90% \[30k … 98\.5k\]\n'
+stdout '┤█{25}\n'
+! stdout '█{26}'
+
+! exec ubc --narrow --assert 'x > 5' -e 'x = 1 to 10'
+stderr '^ubc: --assert x > 5 failed: ≈ 3\.17   90% \[0\.999 … 9\.71\] > 5 \(P = 0\.25\)\n\z'
+
+! exec ubc --narrow --json -e '1 to 10'
+! stdout .
+stderr '^ubc: --narrow cannot be combined with --json or --plain\n$'
+
+! exec ubc --narrow --plain -e '1 to 10'
+stderr '^ubc: --narrow cannot be combined with --json or --plain\n$'

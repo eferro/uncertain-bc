@@ -4,6 +4,10 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- `--narrow` fits the output in about 40 columns, for phones and blog posts: every summary drops the 98% interval and the sparkline (`≈ 170   90% [96 … 296]`), and histograms are half as wide ([ADR 0076](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0076-narrow-output.md)).
+
 ### Changed
 
 - Every amount a built-in scenario prints names its currency: `total_eur`, `monthly_cost_usd`, `P(total_eur > 50k)`, so a pasted result says whether it is euros or dollars. Seven scenarios whose final question was too long to print as a label now name it (`fix_pays_off = 0.75` instead of `L38: 0.75`). The numbers are unchanged; scripts that read a scenario's result by name need the new names ([ADR 0075](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0075-amounts-named-with-their-currency.md)).

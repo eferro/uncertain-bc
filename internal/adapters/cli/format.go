@@ -19,6 +19,7 @@ type style struct {
 	json      bool
 	echo      bool
 	hist      bool
+	narrow    bool
 	quantiles []float64
 	interval  float64
 	// jsonQuantiles are the percentiles --json adds to the standard fields.
@@ -43,6 +44,7 @@ func styleFor(opts options) style {
 	st.json = opts.json
 	st.echo = opts.echo
 	st.hist = opts.hist
+	st.narrow = opts.narrow
 	st.quantiles = opts.percentiles
 	st.interval = opts.width
 	st.jsonQuantiles = opts.percentiles
@@ -119,12 +121,12 @@ func centralValue(value domain.Value) string {
 }
 
 // summarise leaves out the sparkline in a style without blocks, as error
-// messages on stderr use.
+// messages on stderr use, and in the narrow style (ADR 0076).
 func summarise(v domain.SampleSet, st style) string {
 	switch {
 	case v.Quantile(0) == v.Quantile(1):
 		return plain(v.Quantile(0))
-	case st.blocks == nil:
+	case st.blocks == nil || st.narrow:
 		return summaryNumbers(v, st)
 	}
 	return summaryNumbers(v, st) + "   " + sparkline(v, st.blocks)
@@ -155,12 +157,12 @@ func quantileList(v domain.SampleSet, quantiles []float64, width float64) string
 }
 
 // intervals nests the tail interval around the inner one only while it is
-// the wider of the two (ADR 0040).
+// the wider of the two (ADR 0040), and never in the narrow style (ADR 0076).
 func intervals(v domain.SampleSet, st style, width float64) string {
 	ends := intervalEnds(st.interval)
 	lo, hi := roundForSummary(v.Quantile(ends[0]/100), width), roundForSummary(v.Quantile(ends[1]/100), width)
 	inner := interval(st.interval, suffixed(lo), suffixed(hi), st)
-	if st.interval >= tailInterval {
+	if st.interval >= tailInterval || st.narrow {
 		return inner
 	}
 	outerLo, outerHi := tailEnds(v.Quantile(0.01), v.Quantile(0.99), lo, hi)
