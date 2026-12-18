@@ -12,6 +12,7 @@ Every command shown in a console block is run by the test suite, which compares 
 - [Take the samples to pandas or a spreadsheet](#take-the-samples-to-pandas-or-a-spreadsheet)
 - [Forecast a delivery date from the team's real throughput](#forecast-a-delivery-date-from-the-teams-real-throughput)
 - [Run and adapt a scenario from the catalogue](#run-and-adapt-a-scenario-from-the-catalogue)
+- [Share a result in a post or on a phone](#share-a-result-in-a-post-or-on-a-phone)
 
 ## Use my own numbers
 
@@ -257,3 +258,16 @@ P(total_eur > 50k) = 0.43
 ```
 
 `--sens`, `--data`, `--assert` and `--samples-out` work with `--scenario` as they do with a file. When the change is bigger than a value, such as a new cost or another question, copy the scenario and edit it: `ubc --scenario-source engineering/debt-cost > mine.ubc` writes its source with all its comments and the shared formulas it uses, and `ubc mine.ubc` runs your copy.
+
+## Share a result in a post or on a phone
+
+A result line is about 70 columns wide, and wraps in the narrow code block of a blog post or on a phone. `--narrow` keeps the median and the 90 % interval, and leaves out the 98 % interval and the sparkline:
+
+```console
+$ ubc --narrow examples/project-estimate.ubc
+days = ≈ 38.8   90% [29.6 … 51.8]
+P(days > 50) = 0.07
+round(p(days, 0.85)) = 46
+```
+
+It works with every other flag: `--echo` for the whole model, `--hist` for a histogram half as wide, `--interval` or `--quantiles` for other percentiles. Keep variable names short, since a long name still widens its line; and when the shape or the tails matter to the point you are making, paste the full output instead.

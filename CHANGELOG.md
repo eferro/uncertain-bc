@@ -7,6 +7,7 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 ### Added
 
 - `--narrow` fits the output in about 40 columns, for phones and blog posts: every summary drops the 98% interval and the sparkline (`≈ 170   90% [96 … 296]`), and histograms are half as wide ([ADR 0076](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0076-narrow-output.md)).
+- A how-to guide, [Share a result in a post or on a phone](https://eferro.github.io/uncertain-bc/docs/HOWTO/#share-a-result-in-a-post-or-on-a-phone), with `--narrow`.
 
 ### Changed
 

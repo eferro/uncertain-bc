@@ -120,6 +120,7 @@ REPL commands start with `:` so they never clash with the language: `:hist x`, `
 - **Plain numbers stay plain:** `2 + 2` prints `4`, as in bc.
 - **Probabilities:** a single number with two decimals.
 - **Machine output:** `--json` (summary stats plus optional samples) and `--plain` (just the median, for `$(ubc -e ...)`).
+- **Narrow output:** `--narrow` keeps the median and the 90 % interval in about 40 columns, for phones and blog posts (ADR 0076).
 - **Unicode** always, `--ascii` on request (ADR 0022); **colour** only when stdout is a TTY.
 
 ## 7. Architecture
@@ -164,6 +165,8 @@ Key decisions:
 | Installation ✅ (v0.7.x) | Install scripts, `.deb`/`.rpm`/`.apk`, Homebrew, Scoop (ADR 0026) |
 | Modelling and scenarios ✅ | `--set`, `--assert`, `--data`, `--samples-out`, `--sens`, `--interval`, `poisson`/`binomial`, the 98 % interval, the tutorial and the scenario catalogue |
 | 5. Maybe ✅ | Closed with nothing open: units stay out of the language, with conversion constants in the shared formulas instead (ADR 0065); a TUI with sliders was discarded (ADR 0064) |
+| Version 1 ✅ (v1.0–v1.3) | Stability promise (ADR 0062); scenarios built into the binary, with `--scenario` and `--scenario-source`; modelling guide, how-to guides, reference and documentation website; Claude Code skill (ADR 0068); system-design scenarios with size constants (ADR 0072); `--set` that sees the shared formulas and `--sens` that ranks only inputs (ADR 0073, ADR 0074) |
+| After 1.3 ✅ | Scenario amounts named with their currency (ADR 0075) and `--narrow` (ADR 0076), for the next release |
 
 ## 10. Name
 
