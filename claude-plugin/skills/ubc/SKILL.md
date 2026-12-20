@@ -12,13 +12,13 @@ allowed-tools: Bash(ubc *) Bash(${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh)
 
 Run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh`. It prints `ubc X ready: PATH`; call ubc by that path when it is not plain `ubc`.
 
-Exit 1 means ubc is missing or older than 1.3.0. Tell the user it will install the latest release into `~/.local/bin` with the project's installer (checksum verified, no sudo), then run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh --install` and use the path it prints. On Windows, or without network access, give the user the install line for their system from <https://github.com/eferro/uncertain-bc#install> instead (PowerShell: `irm https://raw.githubusercontent.com/eferro/uncertain-bc/main/install.ps1 | iex`).
+Exit 1 means ubc is missing or older than 1.4.0. Tell the user it will install the latest release into `~/.local/bin` with the project's installer (checksum verified, no sudo), then run `${CLAUDE_SKILL_DIR}/scripts/ensure-ubc.sh --install` and use the path it prints. On Windows, or without network access, give the user the install line for their system from <https://github.com/eferro/uncertain-bc#install> instead (PowerShell: `irm https://raw.githubusercontent.com/eferro/uncertain-bc/main/install.ps1 | iex`).
 
 ## 2. Build the model
 
 1. **Frame a decision, not a number.** Name the quantity, its unit and period, and the threshold that matters: the budget, the deadline, "worth it" as a net gain above zero. The answer the user needs is usually `P(cost > budget)`, not the cost.
 2. **Look for a ready model.** `ubc --scenarios` lists the built-in catalogue (team, delivery, product, engineering, reliability, cloud, risk, system-design). For system design back-of-the-envelope questions (requests per second, storage, servers, cache, bandwidth), start from a `system-design/` scenario (`twitter`, `url-shortener`, `chat`, `video-streaming`, `file-storage`, `news-feed`, `rate-limiter`). When one fits, read it with `ubc --scenario-source NAME` and run it with the user's numbers: `ubc --set 'name = a to b' --scenario NAME`. To change its structure, save the source to a file, edit it and run it with `ubc --scenario formulas mine.ubc`, which loads the shared formulas it may call.
-3. **Otherwise write a `.ubc` file**, in the user's project when it is worth keeping, else in a scratch directory. Follow the catalogue's shape: a comment with the question; the assumptions, one per line, each with its range and a comment on where it comes from; the calculation, a step per line; the result and the `P(...)` that answers the question.
+3. **Otherwise write a `.ubc` file**, in the user's project when it is worth keeping, else in a scratch directory. Follow the catalogue's shape: a comment with the question; the assumptions, one per line, each with its range and a comment on where it comes from; the calculation, a step per line; the result and the `P(...)` that answers the question. Name an amount with its currency (`total_eur`, `bill_usd`), as the scenarios do.
 4. **Decompose until every input can be bounded** (Fermi style): users per month × requests per user × price per request, not "traffic cost".
 5. **Ask for the ranges the user knows** (their team, prices, history) and propose the rest with the reasoning behind each, labelled as your assumption. Observed history beats a guess: `--data name=file.txt` reads one number per line, and `[3, 5, 8]` resamples a few values.
 6. **Run, then probe.** `ubc --echo model.ubc` prints every step; `ubc --sens result model.ubc` ranks the inputs that drive the result's uncertainty; `--set` runs the alternatives (a cheaper plan, a smaller scope) without editing the file.
@@ -61,7 +61,8 @@ P(loss > 0) = 0.10
 
 ## 4. Read and report
 
-- An uncertain result prints `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`; a probability prints with two decimals.
+- An uncertain result prints `≈ median   90% [p5 … p95]   98% [p1 … p99]   sparkline`; a probability prints with two decimals. To quote output where lines must stay short (a chat on a phone, a post), add `--narrow`: `≈ median   90% [p5 … p95]`.
+- Scenario amounts end in their currency: `_usd` in the cloud and system-design scenarios, `_eur` in the rest. Report them in that currency, or tell the user to replace the numbers with their own currency's.
 - Each `-e` is a separate program, and a program that prints one result prints it unlabelled. Run a file, or one `-e` with statements separated by `;`, so every result carries its name. To parse results, add `--json`: one object per result, with `name`, `median`, `p5`, `p95` and the rest.
 - `--sens` lists only the inputs the result depends on (the ranges, distributions and data it is built from), not the variables computed from them, so its top one or two lines are the assumptions to research first.
 - Tell the user, in their units: the answer to their question as a probability, the median and the 90% interval, the one or two assumptions that drive it and what would narrow them, and where the model file is so they can change it. Keep ubc's rounding (never `96.98057`), and say that the answer is only as good as the ranges.

@@ -50,7 +50,7 @@ Check it works with `ubc --version`. To pin a version with the scripts, set `UBC
 
 ## Use it from Claude Code
 
-This repository is also a [Claude Code](https://code.claude.com) plugin marketplace with a `ubc` skill. With it, Claude uses `ubc` on its own whenever an answer rests on guessed numbers: a cost, an effort or a delivery date, a risk, a cloud bill, a Fermi problem. It writes the model as a `.ubc` file you can keep and change, runs it, and answers with the probability that matters to you instead of a single number built on guesses. The skill checks that ubc 1.3.0 or later is installed; when it is not, it offers to install the latest release into `~/.local/bin` with the install script above (Linux and macOS, checksum verified, no sudo).
+This repository is also a [Claude Code](https://code.claude.com) plugin marketplace with a `ubc` skill. With it, Claude uses `ubc` on its own whenever an answer rests on guessed numbers: a cost, an effort or a delivery date, a risk, a cloud bill, a Fermi problem. It writes the model as a `.ubc` file you can keep and change, runs it, and answers with the probability that matters to you instead of a single number built on guesses. The skill checks that ubc 1.4.0 or later is installed; when it is not, it offers to install the latest release into `~/.local/bin` with the install script above (Linux and macOS, checksum verified, no sudo).
 
 Install the plugin from a Claude Code session:
 

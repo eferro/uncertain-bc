@@ -77,7 +77,7 @@ P(slow) = 0.39
 - `--json` prints one object per result: `kind` (`samples`, `scalar`, `probability`), `name` when labelled, and for samples `median`, `mean`, `stdev`, `p1`, `p5`, `p95`, `p99`, `n`, `dropped`. `--plain` prints only the median.
 - `--samples-out file.csv` (or `.json`) writes every variable's samples, row *i* being sample *i* of each, for pandas or a spreadsheet.
 - `-n N` sample count (default 5000), `-s N` seed, `--random` clock seed.
-- `--interval 80` prints an 80% interval instead of the 90% one; `--quantiles 10,50,90` prints those percentiles instead; `--hist` draws a histogram; `--ascii` avoids Unicode.
+- `--interval 80` prints an 80% interval instead of the 90% one; `--quantiles 10,50,90` prints those percentiles instead; `--hist` draws a histogram; `--ascii` avoids Unicode; `--narrow` leaves out the 98% interval and the sparkline (and halves `--hist`) so each result fits about 40 columns, not with `--json` or `--plain`.
 
 ```console
 $ ubc --set 'vps = 5 to 10' examples/homelab.ubc

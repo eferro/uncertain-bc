@@ -4,6 +4,10 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The Claude Code skill needs ubc 1.4.0 or later: it reads scenario amounts by their currency suffix (`_eur`, `_usd`), names amounts in its own models the same way, and quotes results with `--narrow` where lines must stay short.
+
 ## [1.4.0] - 2026-12-20
 
 ### Added
