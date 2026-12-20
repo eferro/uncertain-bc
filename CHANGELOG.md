@@ -4,6 +4,8 @@ All notable changes to `ubc` are documented in this file. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-20
+
 ### Added
 
 - `--narrow` fits the output in about 40 columns, for phones and blog posts: every summary drops the 98% interval and the sparkline (`≈ 170   90% [96 … 296]`), and histograms are half as wide ([ADR 0076](https://github.com/eferro/uncertain-bc/blob/main/docs/adr/0076-narrow-output.md)).
@@ -187,7 +189,8 @@ First stable version: from now on the language, flags, REPL commands, `--json` a
 - Syntax errors report their position.
 - `ubc --version`, and release binaries for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/eferro/uncertain-bc/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/eferro/uncertain-bc/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/eferro/uncertain-bc/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/eferro/uncertain-bc/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/eferro/uncertain-bc/compare/v1.1.3...v1.1.4
